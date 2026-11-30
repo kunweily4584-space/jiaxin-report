@@ -195,8 +195,8 @@ body.dragmode .space:not(.dragging){transition:transform .15s}
         <button class="chip" data-p="">不寫</button>
       </div>
     </div>
-    <div class="row"><label>開始</label><input type="text" id="start" inputmode="numeric" placeholder="1400"><button class="btn sm" data-now="start">現在</button></div>
-    <div class="row"><label>結束</label><input type="text" id="end" inputmode="numeric" placeholder="1645"><button class="btn sm" data-now="end">現在</button></div>
+    <div class="row notRe"><label>開始</label><input type="text" id="start" inputmode="numeric" placeholder="1400"><button class="btn sm" data-now="start">現在</button></div>
+    <div class="row notRe"><label>結束</label><input type="text" id="end" inputmode="numeric" placeholder="1645"><button class="btn sm" data-now="end">現在</button></div>
   </div>
 
   <div class="card chkOnly chkCard" id="sec-chk" data-toc="客戶資料核對">
@@ -211,7 +211,7 @@ body.dragmode .space:not(.dragging){transition:transform .15s}
     </div>
   </div>
 
-  <div class="card initOnly" id="sec-notes" data-toc="備註">
+  <div class="card notesCard" id="sec-notes" data-toc="備註">
     <h2><span class="t">備註</span></h2>
     <div class="list" id="notes"></div>
     <div class="chips" id="noteChips"></div>
@@ -231,9 +231,10 @@ body.dragmode .space:not(.dragging){transition:transform .15s}
     <label class="row" style="margin-top:8px;font-size:13px"><input type="checkbox" class="chk" id="areaInc"> 附加到報告最後</label>
   </div>
 
-  <div class="card reOnly" id="sec-re" data-toc="註">
-    <h2><span class="t">註（選填）</span></h2>
-    <textarea id="reNote" placeholder="例：頂樓水塔層施工為全建案統一修繕，故後續才會修繕"></textarea>
+  <div class="card reOnly" id="sec-re" data-toc="共同">
+    <h2><span class="t">共同（選填）</span></h2>
+    <div class="sub" style="margin-top:0">一行一條，有填才會輸出並自動編號</div>
+    <textarea id="reCommon" rows="3" placeholder="例：全室門框45度角收邊填縫"></textarea>
   </div>
 
   <div class="card notIv" id="sec-spaces" data-toc="各空間">
@@ -293,17 +294,17 @@ const DEFAULT_COMMON=[
  {t:'木地板地坪不平整',on:false},
  {t:'總存無提籃',on:false}
 ];
-const NOTE_PRESETS=['核對客變完成','客變核對項目無誤','全室木地板，踩踏與外觀檢視','全室為SPC木地板，使用踩踏及外觀檢測','室內為隔音地板，不敲擊，採外觀檢測','地磚為隔音工法採外觀檢視','主臥室、左右臥地坪以粉光水泥面交付','對外窗不灑窗','蓮蓬頭設備於交屋時交付','110V迴路未達建議配線','電閘配線不符合建議配線（220V迴路）','電閘配線不符合建議配線（部分迴路）','一樓車庫插座無漏電斷路器','電視線路為裸線無法測試','全室冷氣排水管線未裁切，無法測試','總存無提籃','車庫不檢驗','櫥櫃未完工，需後續由業主自行安裝'];
+const NOTE_PRESETS=['核對客變完成','水切未完工','客變核對項目無誤','全室木地板，踩踏與外觀檢視','全室為SPC木地板，使用踩踏及外觀檢測','室內為隔音地板，不敲擊，採外觀檢測','地磚為隔音工法採外觀檢視','主臥室、左右臥地坪以粉光水泥面交付','對外窗不灑窗','蓮蓬頭設備於交屋時交付','110V迴路未達建議配線','電閘配線不符合建議配線（220V迴路）','電閘配線不符合建議配線（部分迴路）','一樓車庫插座無漏電斷路器','電視線路為裸線無法測試','全室冷氣排水管線未裁切，無法測試','總存無提籃','車庫不檢驗','櫥櫃未完工，需後續由業主自行安裝'];
 const SPACE_B=['客廳廚房','景觀陽台','工作陽台','主臥室','主臥衛浴','左臥室','右臥室','公共衛浴','主臥陽台','臥室','臥室衛浴','客廳','廚房'];
 const FLOORS=['一樓','二樓','三樓','四樓','五樓','頂樓'];
 const ROOMS_H=['客廳廚房','前臥室','後臥室','主臥室','臥室','前臥衛','後臥衛','臥衛','公衛','前露台','後露台','車庫','空間','頂樓水塔層'];
 const STAIRS=['1-2樓','2-3樓','3-4樓','4-5樓','5-頂樓'];
 const ELG=[
  ['門窗',['窗','門','大門','落地窗','三合一門','門框','門檻','門板','門扇','淋浴拉門','窗框','軌道','門擋']],
- ['地壁',['地磚','二丁掛','地排','壁磚','欄杆','管邊','管線','牆面','扶手','木地板','天花板','地排蓋','壁面金屬板']],
- ['衛浴',['浴櫃','水龍頭','馬桶','面盆','浴缸','明鏡','止水','檯面','濕區']],
- ['廚櫃',['櫥櫃','抽油煙機','中島櫃','電器櫃','流理台櫃','水槽','IH爐','烘碗機','廚下燈']],
- ['機電',['電箱','資訊座','弱電箱','插座','門鈴','冷排飾蓋','排風蓋','維修空間蓋板']]
+ ['地壁',['地磚','二丁掛','地排','壁磚','欄杆','管邊','管線','牆面','扶手','木地板','天花板','石材','水切','地排蓋','壁面金屬板']],
+ ['衛浴',['浴櫃','水龍頭','馬桶','面盆','浴缸','儲水彎','明鏡','止水','檯面','濕區']],
+ ['廚櫃',['櫥櫃','中島櫃','抽油煙機','電器櫃','流理台櫃','水槽','IH爐','烘碗機','廚下燈']],
+ ['機電',['電箱','資訊座','弱電箱','插座','門鈴','冷排飾蓋','排風蓋','維修孔蓋','維修空間蓋板','自來水管蓋']]
 ];
 const ELEMENTS=ELG.flatMap(g=>g[1]);
 const DFG=[
@@ -312,6 +313,7 @@ const DFG=[
  ['外側',['外側變形','外側二丁掛填縫','外側刮傷','外側矽利康未施作','外側矽利康填縫']],
  ['損壞',['裂磚','鏽蝕','鏽蝕清潔','破損','氧化','膠條破損','髒污','異色殘留','滲水','漏水','裂縫']],
  ['功能',['開關不順','開關不順（異音）','上鎖不順','鬆動','未密合','未固定','固定不全','排水不良','訊號異常（網路）','作動異常','未作動','吸力不足','止水不良','洩水坡度不足','板材密合度調整','歪斜']],
+ ['修補/調整',['收邊填補','油漆修補','油漆補強','破損修補','退膠補強','平整度調整','密合度調整','鎖件調整','調整（未密合）','玻璃刮傷']],
  ['缺件/未完工',['缺飾蓋','缺蓋','未安裝','未完工','標示錯位','未標示','客變未更換','無漏電斷路器']]
 ];
 const DEFECTS=DFG.flatMap(g=>g[1]);
@@ -341,6 +343,23 @@ function saveHist(){if(!S.caseNo&&!S.caseName)return;let h=store.get(LS_HIST,[])
 
 
 /* ---------- element defect sheet ---------- */
+const QUICK_RE=[
+ [/^門框/,['刮傷','未密合','收邊填縫','45度角收邊填縫']],
+ [/^門檻|^門坎/,['收邊填縫','填縫','刮傷','破損修補','矽利康填縫','未完工','髒污']],
+ [/^門$/,['刮傷','不平整','收邊填縫','收邊填補','門板不平整','變形','矽利康收邊填縫','開關不順（異音）','膠條破損','門框未密合']],
+ [/^落地窗/,['刮傷','玻璃刮傷','變形','矽利康填補','矽利康填縫','門檻收邊','窗框收邊填縫','缺飾蓋','開關不順','滲水']],
+ [/^淋浴拉門/,['不平整','滲水','門檻收邊填縫','門坎處破損修補','開關不順']],
+ [/^欄杆|^扶手/,['刮傷','矽利康填補','鏽蝕','收邊填縫','飾蓋不平整']],
+ [/^牆面/,['油漆補強','不平整','收邊填縫','油漆修補']],
+ [/天花板/,['收邊填縫','油漆裂縫收邊','維修孔調整','密合度調整']],
+ [/^石材/,['收邊填縫','填縫','缺角']],
+ [/^水切/,['未完工','收邊填縫']],
+ [/^儲水彎/,['滲水','破損']],
+ [/^維修孔蓋|^維修空間蓋板/,['油漆修補','密合度調整','破損','調整（未密合）']],
+ [/^自來水管蓋/,['調整（未密合）','未安裝']],
+ [/^浴櫃/,['矽利康填縫','門板不平整','面盆矽利康填補','不平整','管線滲水']],
+ [/櫥櫃|廚櫃|中島櫃|電器櫃|流理台櫃|櫃/,['門板不平整','矽利康填補','矽利康填縫','門板平整度、密合度調整','鎖件調整','貼皮退膠補強','破損','板材密合度調整','管邊填縫','缺飾蓋','未完工']]
+];
 const QUICK=[
  [/^大門/,['刮傷','變形','門檻收邊填縫','門框收邊填縫','開關不順']],
  [/^門檻/,['收邊填縫','填縫','刮傷','矽利康填縫','未完工','髒污']],
@@ -384,7 +403,7 @@ const QUICK=[
  [/門鈴/,['未作動']],
  [/飾蓋|排風蓋|蓋板/,['未安裝','收邊填縫','破損']]
 ];
-function quickOf(el){for(const [re,arr] of QUICK){if(re.test(el))return arr}return DFG[0][1]}
+function quickOf(el){for(const [re,arr] of QUICK_RE.concat(QUICK)){if(re.test(el))return arr}return DFG[0][1]}
 
 /* ---------- learning defect panel (shared by space sheet & 內驗 sheet) ---------- */
 if(!custom.rel)custom.rel={};if(!custom.star)custom.star={};if(!custom.use)custom.use={};if(!custom.elUse)custom.elUse={};
@@ -818,14 +837,19 @@ function build(){
   let h=[S.caseNo,S.caseName,S.client].filter(Boolean).join('/');
   if(S.pay)h+='（'+S.pay+'）';
   if(h)L.push(h);
-  if(S.start||S.end)L.push((S.start?S.start+'開始':'')+(S.start&&S.end?'/':'')+(S.end?S.end+'結束':''));
+  if(S.mode!=='re'&&(S.start||S.end))L.push((S.start?S.start+'開始':'')+(S.start&&S.end?'/':'')+(S.end?S.end+'結束':''));
   if(S.mode==='iv'){
     if(S.unit)L.splice(1,0,'戶別：'+S.unit);
     chkEnsure();const cvn=S.chk.cv==='yes'&&S.chk.cvRes?CV_NOTE[S.chk.cvRes]:'';if(cvn){L.push('');L.push('備註：');L.push('1.'+cvn)}
     L.push(...ivText());
   }else if(S.mode==='re'){
-    if(S.reNote.trim()){L.push('');L.push('註：'+S.reNote.trim())}
-    S.spaces.forEach(sp=>{const t=spaceText(sp);if(!sp.name&&!t)return;L.push('');L.push(sp.name+'：'+t)});
+    const notes=S.notes.filter(n=>n.trim());if(S.reNote&&S.reNote.trim())notes.push(S.reNote.trim());
+    if(notes.length===1){L.push('');L.push('備註：'+notes[0].trim())}
+    else if(notes.length){L.push('');L.push('備註：');notes.forEach((n,i)=>L.push((i+1)+'.'+n.trim()))}
+    const rc=(S.reCommon||'').split('\n').map(x=>x.trim()).filter(Boolean);
+    if(rc.length){L.push('');L.push('共同：');rc.forEach((c,i)=>L.push((i+1)+'.'+c))}
+    const sps=S.spaces.filter(sp=>sp.name||spaceText(sp));
+    if(sps.length){L.push('');L.push('各空間：');sps.forEach(sp=>{L.push('');L.push(sp.name+'：'+spaceText(sp))})}
   }else{
     const notes=S.notes.filter(n=>n.trim());
     if(notes.length){L.push('');L.push('備註：');notes.forEach((n,i)=>L.push((i+1)+'.'+n.trim()))}
@@ -850,13 +874,15 @@ function renderMode(){
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
   document.querySelectorAll('.initOnly').forEach(e=>e.classList.toggle('hide',S.mode==='re'||S.mode==='iv'));
   document.querySelectorAll('.chkOnly').forEach(e=>e.classList.toggle('hide',S.mode==='re'));
+  document.querySelectorAll('.notesCard').forEach(e=>e.classList.toggle('hide',S.mode==='iv'));
+  document.querySelectorAll('.notRe').forEach(e=>e.classList.toggle('hide',S.mode==='re'));
   document.querySelectorAll('.reOnly').forEach(e=>e.classList.toggle('hide',S.mode!=='re'));
   document.querySelectorAll('.ivOnly').forEach(e=>e.classList.toggle('hide',S.mode!=='iv'));
   document.querySelectorAll('.notIv').forEach(e=>e.classList.toggle('hide',S.mode==='iv'));
   renderIv();
 }
 function renderHead(){
-  ['caseNo','caseName','client','start','end','reNote'].forEach(k=>$(k).value=S[k]||'');
+  ['caseNo','caseName','client','start','end','reCommon'].forEach(k=>$(k).value=S[k]||'');
   document.querySelectorAll('#paySeg .chip').forEach(c=>c.classList.toggle('on',c.dataset.p===S.pay));
   document.querySelectorAll('[data-rg]').forEach(c=>c.classList.toggle('on',S.caseNo.charAt(0)===c.dataset.rg));
 }
@@ -987,7 +1013,7 @@ document.addEventListener('click',e=>{
 
 document.addEventListener('input',e=>{
   const t=e.target,d=t.dataset;
-  if(['caseNo','caseName','client','start','end','reNote'].includes(t.id)){S[t.id]=t.id==='caseNo'?t.value.toUpperCase():t.value;if(t.id==='caseNo'&&t.value!==S.caseNo){const p=t.selectionStart;t.value=S.caseNo;t.setSelectionRange(p,p)}save();return}
+  if(['caseNo','caseName','client','start','end','reCommon'].includes(t.id)){S[t.id]=t.id==='caseNo'?t.value.toUpperCase():t.value;if(t.id==='caseNo'&&t.value!==S.caseNo){const p=t.selectionStart;t.value=S.caseNo;t.setSelectionRange(p,p)}save();return}
   if(t.id==='area'){S.area=t.value;save();renderArea();return}
   if(t.id==='areaInc'){S.areaInc=t.checked;save();return}
   if(t.id==='unit'){S.unit=t.value;save();return}
