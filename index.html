@@ -193,6 +193,13 @@ body.dragmode .space:not(.dragging){transition:transform .15s}
 .pvFoot #pvNg{background:#5a3a12;border-color:var(--org)}.pvFoot #pvOk{background:var(--acc);border-color:var(--acc)}
 .pvZoom{position:fixed;inset:0;background:#000;z-index:66;display:none;overflow:auto;align-items:flex-start;justify-content:center}
 .pvZoom.show{display:flex;align-items:center}.pvZoom canvas{max-width:100%}
+.dchip{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;display:inline-flex;align-items:center}
+.dchip .dx{color:var(--warn);margin-left:8px;padding:0 4px;font-weight:700}
+.dsrc{opacity:.3}
+.dghost{position:fixed;left:0;top:0;z-index:90;pointer-events:none;background:var(--org)!important;color:#fff!important;border-color:var(--org)!important;box-shadow:0 8px 20px rgba(0,0,0,.25);font-size:15px;padding:8px 14px}
+.dgrp{min-height:40px;border-radius:8px;transition:background .1s}
+.dgrp.dover{background:var(--org-soft)}
+.dmark{display:inline-block;width:3px;height:30px;background:var(--org);border-radius:2px}
 .hide{display:none!important}
 .pay{display:flex;gap:6px;flex-wrap:wrap}
 </style>
@@ -525,7 +532,7 @@ document.addEventListener('pointerdown',e=>{
   lpT=setTimeout(()=>{cancel();startDrag(i,sy)},420);
 });
 document.addEventListener('contextmenu',e=>{if(e.target.closest('#spaces .hd'))e.preventDefault()});
-document.addEventListener('touchmove',e=>{if(DR)e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(DR||CD)e.preventDefault()},{passive:false});
 function startDrag(i,y){
   if(S.spaces.length<2||DR)return;
   if(openIdx>=0){openIdx=-1;renderSpaces()}
@@ -692,7 +699,7 @@ function renderIvSheet(){
   const catBtns=IVC.map(([c,col])=>`<button class="ivCatB ${m.cat===c?'on':''}" data-ivcat="${c}" style="--c:${col}">${c}</button>`).join('');
   let mid='';
   if(!m.el){
-    mid=`<div class="subrow"><span class="sub">① 選物件（或在上方直接打字）</span></div>`+ELG.map(g=>{const arr=elOrd(g[0],visD('el',g[1]));return arr.length?`<div class="grp"><span class="gl">${g[0]}</span>${arr.map(v=>`<button class="chip" data-ivel="${esc(v)}">${esc(v)}</button>`).join('')}</div>`:''}).join('')+(custom.el.length?`<div class="grp"><span class="gl">自訂</span>${custom.el.map(v=>`<button class="chip" data-ivel="${esc(v)}">${esc(v)}</button>`).join('')}</div>`:'');
+    mid=`<div class="subrow"><span class="sub">① 選物件（或在上方直接打字）</span></div>`+elGroupsHTML('ivel');
   }else{
     mid=`<div style="text-align:right"><button class="btn sm" id="ivChEl">換物件</button></div>`+panelHTML(m);
   }
@@ -1070,6 +1077,53 @@ function pvClick(t,d){
   return false}
 document.addEventListener('click',e=>{const cv=e.target.closest('[data-pvph]');if(cv){pvZoom(+cv.dataset.pvph);return}if(e.target.closest('#pvZoom'))$('pvZoom').classList.remove('show')});
 
+
+/* ---------- 物件分類：自由拖曳 ---------- */
+function elGroups(){
+  const hid=custom.hide.el||[];
+  const base=ELG.map(g=>[g[0],g[1].slice()]).concat([['自訂',custom.el.slice()]]);
+  const all=new Set(base.flatMap(g=>g[1]));let groups;const L=custom.elLayout;
+  if(L){groups=base.map(([n])=>[n,(L[n]||[]).filter(v=>all.has(v))]);const placed=new Set();groups.forEach(g=>{g[1]=g[1].filter(v=>!placed.has(v)&&placed.add(v))});
+    base.forEach(([n,arr],i)=>arr.forEach(v=>{if(!placed.has(v)){groups[i][1].push(v);placed.add(v)}}))}
+  else{const placed=new Set();groups=base.map(([n,arr])=>[n,arr.filter(v=>!placed.has(v)&&placed.add(v))])}
+  return groups.map(([n,arr])=>[n,arr.filter(v=>!hid.includes(v))]);
+}
+function elGroupsHTML(attr){const ed=attr==='el'&&editK==='el';
+  return elGroups().map(([gn,arr])=>{
+    if(ed)return `<div class="grp dgrp" data-g="${esc(gn)}"><span class="gl">${esc(gn)}</span>${arr.map(v=>`<span class="chip edit dchip" data-elc="${esc(v)}">${esc(v)}<b class="dx" data-hidex="el|${custom.el.includes(v)&&!ELEMENTS.includes(v)?1:0}|${esc(v)}">×</b></span>`).join('')}</div>`;
+    const list=custom.elLayout?arr:elOrd(gn,arr);const add=attr==='el'&&gn==='自訂'?addBtn('el'):'';
+    if(!list.length&&!add)return '';
+    return `<div class="grp"><span class="gl">${esc(gn)}</span>${list.map(v=>`<button class="chip" data-${attr}="${esc(v)}">${esc(v)}</button>`).join('')}${add}</div>`}).join('');
+}
+let CD=null,cdT=null;
+document.addEventListener('pointerdown',e=>{const c=e.target.closest('.dchip');if(!c||e.target.closest('.dx'))return;const sx=e.clientX,sy=e.clientY;
+  const mv=ev=>{if(Math.hypot(ev.clientX-sx,ev.clientY-sy)>8)cancel()};
+  const cancel=()=>{clearTimeout(cdT);document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',cancel);document.removeEventListener('pointercancel',cancel)};
+  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',cancel);document.addEventListener('pointercancel',cancel);
+  cdT=setTimeout(()=>{cancel();chipDragStart(c,sx,sy)},300)});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.dchip'))e.preventDefault()});
+function chipDragStart(c,x,y){const g=document.createElement('div');g.className='chip dghost';g.textContent=c.dataset.elc;document.body.appendChild(g);c.classList.add('dsrc');
+  CD={v:c.dataset.elc,g,src:c,x,y,t:null};try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}
+  chipDragMove({clientX:x,clientY:y});document.addEventListener('pointermove',chipDragMove);document.addEventListener('pointerup',chipDragEnd);document.addEventListener('pointercancel',chipDragEnd);requestAnimationFrame(chipAuto)}
+function chipTarget(x,y){const el=document.elementFromPoint(x,y);const grp=el&&el.closest('.dgrp');if(!grp)return null;
+  const chips=[...grp.querySelectorAll('.dchip')].filter(n=>n!==CD.src);let before=null;
+  for(const n of chips){const r=n.getBoundingClientRect();if(y<r.top-4||(y<=r.bottom+4&&x<r.left+r.width/2)){before=n;break}}return {grp,before}}
+function chipDragMove(e){if(!CD)return;CD.x=e.clientX;CD.y=e.clientY;CD.g.style.transform=`translate(${e.clientX-30}px,${e.clientY-46}px)`;
+  document.querySelectorAll('.dmark').forEach(n=>n.remove());document.querySelectorAll('.dgrp.dover').forEach(n=>n.classList.remove('dover'));
+  const t=chipTarget(e.clientX,e.clientY);CD.t=t;if(t){t.grp.classList.add('dover');const m=document.createElement('span');m.className='dmark';if(t.before)t.grp.insertBefore(m,t.before);else t.grp.appendChild(m)}}
+function chipAuto(){if(!CD)return;const top=165,bot=window.innerHeight-95;let v=0;if(CD.y<top)v=-Math.min(16,(top-CD.y)/4);else if(CD.y>bot)v=Math.min(16,(CD.y-bot)/4);if(v){window.scrollBy(0,v);chipDragMove({clientX:CD.x,clientY:CD.y})}requestAnimationFrame(chipAuto)}
+function chipDragEnd(){if(!CD)return;document.removeEventListener('pointermove',chipDragMove);document.removeEventListener('pointerup',chipDragEnd);document.removeEventListener('pointercancel',chipDragEnd);
+  const {v,t,g,src}=CD;CD=null;g.remove();src.classList.remove('dsrc');document.querySelectorAll('.dmark').forEach(n=>n.remove());document.querySelectorAll('.dgrp.dover').forEach(n=>n.classList.remove('dover'));
+  suppressClick=true;setTimeout(()=>suppressClick=false,400);
+  if(!t){return}
+  const tg=t.grp.dataset.g,bef=t.before?t.before.dataset.elc:null;
+  const L={};const hid=custom.hide.el||[];
+  const full=elGroups();full.forEach(([n,arr])=>{L[n]=arr.filter(x=>x!==v)});
+  // keep hidden items in their old groups so restoring later keeps a sensible place
+  if(custom.elLayout)Object.keys(custom.elLayout).forEach(n=>{(custom.elLayout[n]||[]).forEach(x=>{if(hid.includes(x)&&L[n]&&!L[n].includes(x))L[n].push(x)})});
+  const arr=L[tg]||(L[tg]=[]);const k=bef?arr.indexOf(bef):-1;if(k>=0)arr.splice(k,0,v);else arr.push(v);
+  custom.elLayout=L;EORD={};saveCustom();renderSpaces();if(typeof ivEditing!=='undefined'&&ivEditing>=0)renderIvSheet();toast(`已移到「${tg}」`)}
+
 /* ---------- toc & preview ---------- */
 function openToc(){
   const cards=[...document.querySelectorAll('.card[data-toc]')].filter(c=>!c.classList.contains('hide'));
@@ -1228,7 +1282,7 @@ function renderSpaces(){
         <div class="sub">${S.mode==='re'&&sp.items.some(it=>it.fx)?'複驗新增／修改':'已記錄（點一下可修改）'}</div>
         <div class="items">${sp.items.map((it,j)=>S.mode==='re'&&it.fx?'':`<div class="item"><span data-selitem="${j}">${esc(it.el)}${esc(it.df.join('、'))}</span><button class="x" data-delitem="${j}">×</button></div>`).join('')||'<span class="sub">點下方物件，會跳出缺失選單</span>'}</div>
         <div class="subrow"><span class="sub">物件</span>${editBtns('el')}</div>
-        ${ELG.map(g=>{const c=qc('el',elOrd(g[0],g[1]),'el',false);return c?`<div class="grp"><span class="gl">${g[0]}</span>${c}</div>`:''}).join('')}<div class="grp"><span class="gl">自訂</span>${editK==='el'?custom.el.map(v=>`<button class="chip edit" data-hidex="el|1|${esc(v)}">${esc(v)} ×</button>`).join(''):chipRow(custom.el,'el')}${addBtn('el')}</div>
+        ${editK==='el'?'<div class="sub" style="margin-top:0">長按物件可拖曳到其他分類或調整順序；點 × 刪除</div>':''}${elGroupsHTML('el')}
         <div class="sub">其他（直接打字，會接在最後）</div>
         <textarea data-extra="${i}" placeholder="例：浴櫃管線滲水">${esc(sp.extra||'')}</textarea>
         <div class="row" style="margin-top:8px;justify-content:space-between">
@@ -1255,14 +1309,14 @@ $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 
 document.addEventListener('click',e=>{
   if(suppressClick&&e.target.closest('#spaces'))return;
-  const t=e.target.closest('button,a,[data-toggle],[data-selitem],[data-ivedit]');if(!t)return;if(t.tagName==='A')e.preventDefault();
+  const t=e.target.closest('[data-hidex],button,a,[data-toggle],[data-selitem],[data-ivedit]');if(!t)return;if(t.tagName==='A')e.preventDefault();
   const d=t.dataset;
   if(d.m){if(d.m==='re'&&S.mode!=='re')S._wasHouse=(S.mode==='house');S.mode=d.m;save();renderMode();renderSpaces();return}
   if(fxClick(t,d))return;
   if(panelClick(t,d,e))return;
   if(ivClick(t,d))return;
   if(d.editk){editK=editK===d.editk?null:d.editk;rerenderLists();return}
-  if(d.restore){custom.hide[d.restore]=[];store.set(LS_CUSTOM,custom);rerenderLists();toast('已還原預設');return}
+  if(d.restore){custom.hide[d.restore]=[];if(d.restore==='el'){custom.elLayout=null;EORD={}}store.set(LS_CUSTOM,custom);rerenderLists();toast('已還原預設');return}
   if(d.hidex){const [k,c,v]=[d.hidex.split('|')[0],d.hidex.split('|')[1],d.hidex.split('|').slice(2).join('|')];
     if(c==='1'){custom[k]=custom[k].filter(x=>x!==v)}else{custom.hide[k]=custom.hide[k]||[];if(!custom.hide[k].includes(v))custom.hide[k].push(v)}
     store.set(LS_CUSTOM,custom);rerenderLists();return}
