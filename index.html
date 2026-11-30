@@ -877,7 +877,11 @@ function parseReport(pages){
       rows.forEach(r=>{const desc=r.parts.join('');if(!desc)return;
         if(GEN.includes(r.el)){pxTokens(desc).forEach(x=>its.push(x));return}
         let cur={el:r.el,df:[]};its.push(cur);
-        pxSplit(desc).forEach(t=>{const e=SOFT.includes(r.el)?ELS.find(e=>e.length>=2&&t.startsWith(e)&&t.length>e.length):null;
+        pxSplit(desc).forEach(t=>{
+          if(r.el&&t.startsWith(r.el)&&t.length>r.el.length){const sub=ELS.find(e=>e.length>r.el.length&&e.startsWith(r.el)&&t.startsWith(e)&&t.length>e.length);
+            if(sub){cur={el:sub,df:[t.slice(sub.length)]};its.push(cur);return}
+            if(!ELS.some(e=>e.length>r.el.length&&t.startsWith(e))){cur.df.push(t.slice(r.el.length));return}}
+          const e=SOFT.includes(r.el)?ELS.find(e=>e.length>=2&&t.startsWith(e)&&t.length>e.length):null;
           if(e){cur={el:e,df:[t.slice(e.length)]};its.push(cur)}else cur.df.push(t)})});
       const ok=its.filter(x=>x.df.length);if(ok.length)pxAddSpace(R,name,ok)})});
   /* 共同缺失（查驗表第一頁） */
