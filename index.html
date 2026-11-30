@@ -173,6 +173,26 @@ body.dragmode .space:not(.dragging){transition:transform .15s}
 .impPrev{max-height:50vh;overflow:auto;background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.6}
 .impPrev b{color:var(--navy)}
 .subrow{flex-wrap:wrap;gap:6px}
+.pv{position:fixed;inset:0;background:#10202f;z-index:65;display:none;flex-direction:column;color:#fff}
+.pv.show{display:flex}
+.pvTop{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:#0b1724}
+.pvTop .btn{background:#22384c;color:#fff;border-color:#22384c}
+.pvTop .chip{background:#22384c;color:#cfe;border-color:#33506a}.pvTop .chip.on{background:var(--acc);color:#fff}
+.pvBody{flex:1;overflow:auto;padding:12px}
+.pvSp{font-size:20px;font-weight:700}.pvSt{display:inline-block;font-size:12px;border-radius:10px;padding:2px 9px;margin-left:8px;vertical-align:middle}
+.pvSt.ok{background:var(--acc)}.pvSt.ng{background:var(--org)}
+.pvTitle{font-size:16px;font-weight:700;color:#ffd79a;margin:6px 0 2px}.pvDesc{font-size:13px;color:#b8c7d4}
+.pvGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+.pvGrid canvas{width:100%;border-radius:6px;background:#22384c;display:block}
+.pvCands{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pvC{border:1.5px solid #4a6680;background:#16293a;color:#fff;border-radius:8px;padding:7px 11px;font-size:14px;font-family:inherit}
+.pvC.hit{border-color:var(--org)}.pvC.done{text-decoration:line-through;color:#7f93a4;background:#0f1d29;border-color:#2c3f50}
+.pvFoot{display:flex;gap:6px;padding:10px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:#0b1724}
+.pvFoot .btn{flex:1;padding:13px 0;font-size:16px;background:#22384c;color:#fff;border-color:#22384c}
+.pvFoot #pvPrev,.pvFoot #pvNext{flex:.5}
+.pvFoot #pvNg{background:#5a3a12;border-color:var(--org)}.pvFoot #pvOk{background:var(--acc);border-color:var(--acc)}
+.pvZoom{position:fixed;inset:0;background:#000;z-index:66;display:none;overflow:auto;align-items:flex-start;justify-content:center}
+.pvZoom.show{display:flex;align-items:center}.pvZoom canvas{max-width:100%}
 .hide{display:none!important}
 .pay{display:flex;gap:6px;flex-wrap:wrap}
 </style>
@@ -243,7 +263,9 @@ body.dragmode .space:not(.dragging){transition:transform .15s}
 
   <div class="card reOnly" id="sec-imp" data-toc="匯入初驗">
     <h2><span class="t">匯入初驗報告</span><span class="chkSt" id="impSt"></span></h2>
+    <div class="pay" id="impSeg" style="margin-bottom:8px"><button class="chip" data-impm="txt">文字匯入</button><button class="chip" data-impm="pv">圖文匯入・測試</button></div>
     <div class="row"><button class="btn pri" id="impPdf" style="flex:1;padding:10px 0">📄 選擇初驗 PDF</button><button class="btn" id="impTxt" style="flex:1;padding:10px 0">貼上文字報告</button></div>
+    <div id="pvBar" class="hide"><button class="btn pri" id="pvGo" style="width:100%;padding:11px 0;margin-top:4px">📷 開始照片巡檢</button><div class="row" style="justify-content:space-between;margin-top:6px"><span class="sub" id="pvInfo" style="margin:0"></span><button class="btn sm" id="pvClear" style="color:var(--warn)">🗑 清除 PDF</button></div></div>
     <input type="file" id="impFile" accept="application/pdf,.pdf" hidden>
     <div class="sub" id="impInfo">匯入後，各空間會列出初驗缺失；已改善的點一下劃掉，報告只輸出未改善的項目</div>
   </div>
@@ -291,6 +313,10 @@ body.dragmode .space:not(.dragging){transition:transform .15s}
 <div class="toast" id="toast"></div>
 
 <div class="crop" id="crop"><div class="cropTop">拖曳四個橘色角點，對齊圖紙邊緣</div><div id="cropWrap"><canvas id="cropCv"></canvas></div><div class="foot"><button class="btn" id="cropCancel">取消</button><button class="btn" id="cropRot">↻ 旋轉</button><button class="btn" id="cropFull">用整張</button><button class="btn pri" id="cropOk">確定</button></div></div>
+<div class="pv" id="pvBox"><div class="pvTop"><button class="btn sm" id="pvX">✕ 關閉</button><b id="pvCnt"></b><button class="chip" id="pvFilt">只看未判斷</button></div>
+<div class="pvBody" id="pvBody"></div>
+<div class="pvFoot"><button class="btn" id="pvPrev">‹</button><button class="btn" id="pvNg">未改善</button><button class="btn pri" id="pvOk">已改善 ✓</button><button class="btn" id="pvNext">›</button></div></div>
+<div class="pvZoom" id="pvZoom"></div>
 <div class="sheet" id="ivSheet"><div class="box" id="ivSheetBox"></div></div>
 <div id="printArea"></div>
 <div class="sheet" id="sheet"><div class="box" id="sheetBox"></div></div>
@@ -806,6 +832,10 @@ function pxCommon(desc){/* 「油漆牆面：髒污、殘漆、門、窗：髒�
     if(cur&&t.length<=4&&!/^全室/.test(t)){out[out.length-1]+='、'+t;continue}
     cur=null;out.push(t)}
   return out}
+function pxCommon2(txt){txt=txt.replace(/[。]+$/,'');const out=[];
+  txt.split(/[；;]/).map(x=>x.trim()).filter(Boolean).forEach(seg=>{if(seg.includes('：')){pxCommon(seg).forEach(c=>out.push(c));return}
+    const toks=pxSplit(seg);let cur=null;toks.forEach(t=>{if(!cur||/^(油漆|牆面|門窗|門、窗|地壁磚|地、壁磚|全室|全戶|衛浴|現場|電視|天花板)/.test(t)||t.length>=6){cur=t;out.push(t)}else{out[out.length-1]+='、'+t}})});
+  return out}
 function pxLines(pg){const its=pg.items.slice().sort((a,b)=>a.y-b.y||a.x-b.x);const L=[];
   for(const it of its){let l=L.find(l=>Math.abs(l.y-it.y)<3.5);if(!l){l={y:it.y,items:[]};L.push(l)}l.items.push(it)}
   L.forEach(l=>{l.items.sort((a,b)=>a.x-b.x);l.x=l.items[0].x;let t='',end=null;for(const i of l.items){if(end!==null&&i.x-end>6)t+=' ';t+=i.s;end=i.x+i.w}l.t=t.trim();l.end=end});
@@ -824,9 +854,9 @@ function parseReport(pages){
   PL.forEach((lines,pi)=>{lines.forEach((l,li)=>{const m=l.t.match(/^D(\d{3})\s*([^：:]{1,20})[：:]\s*(.+)$/);if(!m||seen.has(m[1]))return;
     let txt=m[3];const pw=pages[pi].w;let k=li;
     while(lines[k+1]&&lines[k+1].y-lines[k].y<20&&Math.abs(lines[k+1].x-l.x)<4&&!/^D\d{3}/.test(lines[k+1].t)&&lines[k].end>pw*0.78){k++;txt+=lines[k].t}
-    seen.add(m[1]);const sp=m[2].trim();
-    if(/共同/.test(sp))(txt.includes('：')?pxCommon(txt):[txt.replace(/[。]+$/,'')]).forEach(c=>{if(!R.common.includes(c))R.common.push(c)});
-    else pxAddSpace(R,sp,pxTokens(txt))})});
+    seen.add(m[1]);const sp=m[2].trim();R.dmap=R.dmap||{};
+    if(/共同/.test(sp)){R.dmap['D'+m[1]]={sp:'共同',items:[]};pxCommon2(txt).forEach(c=>{if(!R.common.includes(c))R.common.push(c)})}
+    else{const tk=txt.split(/[，；;]/).map(x=>x.trim()).filter(Boolean).flatMap(x=>pxTokens(x));R.dmap['D'+m[1]]={sp:sp.replace(/^.*[／/]/,'').trim(),items:JSON.parse(JSON.stringify(tk))};pxAddSpace(R,sp,tk)}})});
   if(seen.size){R.fmt='D編號格式';return R}
   /* B：缺失分類表（位置／說明／備註），一頁可能有多個表 */
   const GEN=['其他',''],SOFT=['牆面','地面','天花板'];
@@ -877,21 +907,26 @@ function parseReportText(txt){
 const PDFJS_V='6.2.108';
 async function loadPdfjs(){if(window.__pdfjs)return window.__pdfjs;const base=window.PDFJS_BASE||`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_V}/`;
   const m=await import(base+'legacy/build/pdf.min.mjs');m.GlobalWorkerOptions.workerSrc=base+'legacy/build/pdf.worker.min.mjs';window.__pdfjs={m,base};return window.__pdfjs}
-async function pdfPages(file){const {m,base}=await loadPdfjs();
-  const doc=await m.getDocument({data:new Uint8Array(await file.arrayBuffer()),cMapUrl:base+'cmaps/',cMapPacked:true,standardFontDataUrl:base+'standard_fonts/',verbosity:0}).promise;
-  const pages=[];for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p);const vp=pg.getViewport({scale:1});const tc=await pg.getTextContent();
-    pages.push({w:vp.width,h:vp.height,items:tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str,x:i.transform[4],y:vp.height-i.transform[5],w:i.width}))});
+async function pdfOpen(buf){const {m,base}=await loadPdfjs();return m.getDocument({data:new Uint8Array(buf),cMapUrl:base+'cmaps/',cMapPacked:true,standardFontDataUrl:base+'standard_fonts/',verbosity:0}).promise}
+async function pdfPages(file,withImgs){const {m}=await loadPdfjs();const buf=await file.arrayBuffer();const doc=await pdfOpen(buf.slice(0));const OPS=m.OPS;
+  const pages=[];pages.buf=buf;for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p);const vp=pg.getViewport({scale:1});const tc=await pg.getTextContent();
+    const imgs=[];if(withImgs){const ol=await pg.getOperatorList();const st=[];let ct=[1,0,0,1,0,0];const mul=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
+      ol.fnArray.forEach((fn,i)=>{const a=ol.argsArray[i];if(fn===OPS.save)st.push(ct.slice());else if(fn===OPS.restore)ct=st.pop()||[1,0,0,1,0,0];else if(fn===OPS.transform)ct=mul(ct,a);
+        else if(fn===OPS.paintImageXObject||fn===OPS.paintInlineImageXObject||fn===OPS.paintJpegXObject){const w=Math.abs(ct[0])||Math.abs(ct[1]),h=Math.abs(ct[3])||Math.abs(ct[2]);const x=Math.min(ct[4],ct[4]+ct[0]),yb=Math.min(ct[5],ct[5]+ct[3]);imgs.push({x,y:vp.height-yb-h,w,h})}})}
+    pages.push({w:vp.width,h:vp.height,imgs,items:tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str,x:i.transform[4],y:vp.height-i.transform[5],w:i.width,fh:Math.abs(i.transform[3])}))});
     if(p%10===0)toast(`讀取中 ${p}/${doc.numPages} 頁`)}
   return pages}
 let impR=null;
-function impShow(R){impR=R;const n=R.spaces.reduce((a,s)=>a+s.items.reduce((b,i)=>b+i.df.length,0),0);
+function impShow(R){impR=R;if(R.pages&&S.impMode==='pv'){try{R.cards=pvBuild(R.pages,R)}catch(e){R.cards=[]}}const n=R.spaces.reduce((a,s)=>a+s.items.reduce((b,i)=>b+i.df.length,0),0);
   if(!R.spaces.length&&!R.common.length){modal(`<h3>沒有抓到缺失</h3><p class="sub" style="font-size:14px">這份檔案的格式可能還沒支援，請把檔案傳給 Claude 調整解析規則。</p><div class="row"><button class="btn" data-close style="flex:1">關閉</button></div>`);return}
   const m=R.meta||{};
-  modal(`<h3>初驗報告解析結果</h3><div class="sub" style="margin-top:0">${esc([m.caseNo,m.name,m.unit,m.client].filter(Boolean).join('／'))}｜${esc(R.fmt||'')}｜${R.spaces.length} 個空間、${n} 項缺失${R.common.length?'、共同 '+R.common.length+' 條':''}</div>
+  modal(`<h3>初驗報告解析結果</h3><div class="sub" style="margin-top:0">${esc([m.caseNo,m.name,m.unit,m.client].filter(Boolean).join('／'))}｜${esc(R.fmt||'')}｜${R.spaces.length} 個空間、${n} 項缺失${R.common.length?'、共同 '+R.common.length+' 條':''}${R.cards?`<br>📷 照片巡檢：${R.cards.length} 組、${R.cards.reduce((a,c)=>a+c.photos.length,0)} 張`:''}</div>
    <div class="impPrev">${R.common.length?'<b>共同：</b><br>'+R.common.map((c,i)=>(i+1)+'.'+esc(c)).join('<br>')+'<br><br>':''}${R.spaces.map(sp=>`<b>${esc(sp.name)}：</b>${esc(sp.items.map(i=>i.el+i.df.join('、')).join('，'))}`).join('<br>')}</div>
    <div class="sub">匯入後會取代目前的各空間與共同清單；有抓錯的地方匯入後可以直接修改</div>
    <div class="row" style="margin-top:10px"><button class="btn" data-close style="flex:1">取消</button><button class="btn pri" id="impGo" style="flex:1.4">匯入</button></div>`)}
-function impApply(){const R=impR;if(!R)return;
+async function impApply(){const R=impR;if(!R)return;
+  if(R.cards&&R.pages&&R.pages.buf){try{await ivDB.put('pvpdf',R.pages.buf);S.pv={cards:R.cards.map(c=>({sp:c.sp,title:c.title,desc:c.desc,code:c.code||'',photos:c.photos.map(p=>[p.p,+p.x.toFixed(1),+p.y.toFixed(1),+p.w.toFixed(1),+p.h.toFixed(1)]),st:''})),dmap:R.dmap||{},mb:+(R.pages.buf.byteLength/1048576).toFixed(1)};pvDoc=null}catch(e){toast('手機空間不足，無法保存 PDF，照片巡檢不可用');S.pv=null}}
+  else{S.pv=null}
   S.spaces=R.spaces.map(sp=>({name:sp.name,items:sp.items.map(i=>({el:i.el,df:i.df.slice(),fx:[]})),extra:''}));
   S.reCom=R.common.map(t=>({t,fx:false}));const m=R.meta||{};
   if(m.name&&!S.caseName)S.caseName=m.name;if(m.client&&!S.client)S.client=m.client;
@@ -901,21 +936,135 @@ function fxDoneCheck(sp){const {all,done}=fxStats();
   if(all&&done===all&&S.spaces.every(x=>!x.items.some(it=>it.fx)||spAllFixed(x))){modal(`<h3>✓ 現場均已修繕完畢</h3><p class="sub" style="font-size:14px">已改善 ${done}／${all} 項，報告會寫「現場均已修繕完畢」。</p><div class="row" style="margin-top:10px"><button class="btn" data-close style="flex:1">好</button><button class="btn pri" id="prevBtn" style="flex:1.4">看報告</button></div>`);return}
   if(sp&&spAllFixed(sp))toast('✓ '+(sp.name||'此空間')+'：已全部改善')}
 function fxStats(){let all=0,done=0;S.spaces.forEach(sp=>sp.items.forEach(i=>{all+=i.df.length;done+=i.df.filter(d=>(i.fx||[]).includes(d)).length}));(S.reCom||[]).forEach(c=>{all++;if(c.fx)done++});return {all,done}}
-function renderImp(){if(S.mode!=='re')return;const st=$('impSt'),info=$('impInfo');const {all,done}=fxStats();
+function renderImp(){if(S.mode!=='re')return;S.impMode=S.impMode||'txt';
+  document.querySelectorAll('[data-impm]').forEach(b=>b.classList.toggle('on',b.dataset.impm===S.impMode));
+  $('impTxt').classList.toggle('hide',S.impMode==='pv');$('impPdf').textContent=S.impMode==='pv'?'📄 選擇初驗 PDF（含照片）':'📄 選擇初驗 PDF';
+  const pvOn=S.impMode==='pv'&&S.pv&&S.pv.cards&&S.pv.cards.length;$('pvBar').classList.toggle('hide',!pvOn);
+  if(pvOn){const dn=S.pv.cards.filter(c=>c.st).length;$('pvGo').textContent=`📷 照片巡檢（已判斷 ${dn}／${S.pv.cards.length} 組）`;$('pvInfo').textContent=`PDF 已存在手機（約 ${S.pv.mb} MB）`}const st=$('impSt'),info=$('impInfo');const {all,done}=fxStats();
   if(S.reSrc&&all){st.textContent=`已改善 ${done}／${all}`;st.parentElement.parentElement.classList.toggle('ok',done===all);info.textContent=`已匯入 ${S.reSrc.no||'初驗報告'}，點各空間的缺失可劃掉已改善的項目`}
   else{st.textContent='';info.textContent='匯入後，各空間會列出初驗缺失；已改善的點一下劃掉，報告只輸出未改善的項目'}
   $('reComList').innerHTML=(S.reCom||[]).length?`<div class="sub" style="margin-top:0">初驗共同缺失（點一下＝已改善）</div><div class="chips">${S.reCom.map((c,i)=>`<button class="fxD ${c.fx?'done':''}" data-rcom="${i}">${esc(c.t)}</button>`).join('')}</div>`:''}
 function fxClick(t,d){
+  if(d.impm){S.impMode=d.impm;save();renderImp();return true}
+  if(t.id==='pvGo'){pvOpen(S.pv.cards.findIndex(c=>!c.st));return true}
+  if(t.id==='pvClear'){modal(`<h3>清除 PDF 與照片巡檢？</h3><p class="sub" style="font-size:14px">勾選結果會保留，只刪掉手機裡的 PDF 和照片巡檢資料。</p><div class="row" style="margin-top:10px"><button class="btn" data-close style="flex:1">取消</button><button class="btn pri" id="pvClearGo" style="flex:1;background:var(--warn);border-color:var(--warn)">清除</button></div>`);return true}
+  if(t.id==='pvClearGo'){ivDB.put('pvpdf',null).catch(()=>{});S.pv=null;pvDoc=null;save();closeModal();renderImp();toast('已清除');return true}
   if(t.id==='impPdf'){$('impFile').click();return true}
   if(t.id==='impTxt'){modal(`<h3>貼上初驗文字報告</h3><textarea id="impTxtIn" rows="8" placeholder="貼上初驗簡易報告（N2611…/建案/客戶 開頭那份）"></textarea><div class="row" style="margin-top:10px"><button class="btn" data-close style="flex:1">取消</button><button class="btn pri" id="impTxtGo" style="flex:1.4">解析</button></div>`);setTimeout(()=>$('impTxtIn').focus(),50);return true}
   if(t.id==='impTxtGo'){const v=$('impTxtIn').value;impShow(parseReportText(v));return true}
   if(t.id==='impGo'){impApply();return true}
+  if(pvClick(t,d))return true;
   if(d.fx!==undefined){const [i,j,k]=d.fx.split('|').map(Number);const it=S.spaces[i]&&S.spaces[i].items[j];if(!it)return true;it.fx=it.fx||[];const v=it.df[k];const p=it.fx.indexOf(v);if(p>=0)it.fx.splice(p,1);else it.fx.push(v);save();renderSpaces();renderImp();if(p<0)fxDoneCheck(S.spaces[i]);return true}
   if(d.fxall!==undefined){const [i,on]=d.fxall.split('|');const sp=S.spaces[+i];sp.items.forEach(it=>{if(it.fx)it.fx=on==='1'?it.df.slice():[]});save();renderSpaces();renderImp();if(on==='1')fxDoneCheck(sp);return true}
   if(d.rcom!==undefined){const c=S.reCom[+d.rcom];c.fx=!c.fx;save();renderImp();if(c.fx)fxDoneCheck(null);return true}
   return false}
 document.addEventListener('change',async e=>{if(e.target.id!=='impFile')return;const f=e.target.files[0];e.target.value='';if(!f)return;
-  toast('讀取 PDF 中…');try{const pages=await pdfPages(f);impShow(parseReport(pages))}catch(err){modal(`<h3>讀取失敗</h3><p class="sub" style="font-size:14px">${esc(err&&err.message||String(err))}<br>請確認有網路（第一次需要下載 PDF 解析元件），或改用「貼上文字報告」。</p><div class="row"><button class="btn" data-close style="flex:1">關閉</button></div>`)}});
+  toast('讀取 PDF 中…');try{const pv=S.impMode==='pv';const pages=await pdfPages(f,pv);const R0=parseReport(pages);if(pv)R0.pages=pages;impShow(R0)}catch(err){modal(`<h3>讀取失敗</h3><p class="sub" style="font-size:14px">${esc(err&&err.message||String(err))}<br>請確認有網路（第一次需要下載 PDF 解析元件），或改用「貼上文字報告」。</p><div class="row"><button class="btn" data-close style="flex:1">關閉</button></div>`)}});
+
+/* ---------- 照片巡檢：從 PDF 建立「缺失照片組」 ---------- */
+function pvGoodImg(b,pg){return b.w>=40&&b.h>=40&&!(b.w>250&&b.h<80)&&b.y>45&&b.y+b.h<pg.h-25}
+function pvBuild(pages,R){
+  const cards=[];
+  const isNew=R.fmt==='D編號格式';
+  const commonCodes=new Set(Object.keys(R.dmap||{}).filter(k=>/共同/.test(R.dmap[k].sp)));
+  if(isNew){
+    let cur=null;const byTitle={};
+    const start=(code,title,desc,kind)=>{const d=(R.dmap||{})[code];if(!d||commonCodes.has(code)){cur=null;return}
+      const key=d.sp+'|'+title;if(byTitle[key]&&kind==='h'){cur=byTitle[key];return}
+      cur={sp:d.sp,title,code,desc:desc||'',photos:[],kind};byTitle[key]=cur;cards.push(cur)};
+    pages.forEach((pg,pi)=>{
+      const L=pxLines(pg).filter(l=>l.y>50&&l.y<pg.h-40);
+      L.forEach(l=>{l.fh=Math.max(...l.items.map(i=>i.fh||0))});
+      const imgs=pg.imgs.filter(b=>pvGoodImg(b,pg));
+      const ev=L.map(l=>({t:'l',y:l.y,l})).concat(imgs.map(b=>({t:'i',y:b.y,b}))).sort((a,b)=>a.y-b.y||(a.t==='l'?-1:1));
+      ev.forEach((e,ei)=>{
+        if(e.t==='i'){if(cur)cur.photos.push({p:pi,x:e.b.x,y:e.b.y,w:e.b.w,h:e.b.h});return}
+        const l=e.l,t=l.t,tt=t.replace(/\s+/g,'');let m;
+        if((m=tt.match(/^D(\d{3}).*?現場缺失(.+)$/))){start('D'+m[1],m[2],'','d');return}
+        if((m=tt.match(/^(.+?)[（(](D\d{3})[）)]$/))){start(m[2],m[1],'','h');const nx=ev[ei+1];if(cur&&nx&&nx.t==='l'&&nx.l.fh<10.5)cur.desc=nx.l.t;return}
+        if((m=tt.match(/^(.+?)｜(.+?)（續）$/))){if(/缺失紀錄$/.test(m[2])&&cur&&cur.kind==='d')return;cur=byTitle[m[1]+'|'+m[2]]||null;return}
+        if(/^D\d{3}/.test(tt))return;
+        if(/^.+｜.+$/.test(tt)){cur=null;return}
+        if(cur&&cur.kind==='h'&&l.fh>=10.5&&l.x<70&&tt.length<=20&&!/[，。；]/.test(tt))cur=null});
+    });
+  }else{
+    pages.forEach((pg,pi)=>{
+      if(!pg.items.some(i=>i.s.includes('缺失分類表')))return;
+      const L=pxLines(pg);
+      const dl=L.find(l=>/^地點[：:\s]/.test(l.t)&&!/專案地點/.test(l.t));if(!dl)return;
+      const sp=dl.t.replace(/^地點[：:\s]+/,'').trim().replace(/^.*[／/]/,'');
+      const caps=[];
+      pg.items.forEach(i=>{const s=i.s.trim();if(/^說明[：:]./.test(s))caps.push({x:i.x,y:i.y,w:i.w,t:s.replace(/^說明[：:]\s*/,'')})});
+      const labs=pg.items.filter(i=>i.s.trim()==='說明');
+      labs.forEach(lb=>pg.items.filter(i=>Math.abs(i.y-lb.y)<5&&i!==lb&&i.x>lb.x+20).forEach(i=>caps.push({x:i.x,y:i.y,w:i.w,t:i.s.trim()})));
+      if(!caps.length)return;
+      const imgs=pg.imgs.filter(b=>pvGoodImg(b,pg)&&b.y>dl.y-5);
+      const groups=caps.map(c=>({c,ph:[]}));
+      imgs.forEach(b=>{let best=null,bs=-1e9;groups.forEach(g=>{const c=g.c;const dy=c.y-(b.y+b.h);if(dy<-8||dy>200)return;
+        const ov=Math.min(b.x+b.w,c.x+c.w)-Math.max(b.x,c.x);const sc=(ov>0?1000:0)-dy-Math.abs((c.x+c.w/2)-(b.x+b.w/2))*0.2;if(sc>bs){bs=sc;best=g}});if(best)best.ph.push({p:pi,x:b.x,y:b.y,w:b.w,h:b.h})});
+      groups.filter(g=>g.ph.length).forEach(g=>{const prev=cards.find(c=>c.sp===sp&&c.title===g.c.t);if(prev)prev.photos.push(...g.ph);else cards.push({sp,title:g.c.t.replace(/[。]+$/,''),desc:'',photos:g.ph})});
+    });
+  }
+  return cards.filter(c=>c.photos.length);
+}
+/* 依照片說明，標出最可能對應的缺失詞 */
+function pvCands(card,spaces,dmap){
+  const sp=spaces.find(s=>s.name===card.sp);if(!sp)return [];
+  let pool=[];
+  if(card.code&&dmap&&dmap[card.code]){dmap[card.code].items.forEach(t=>t.df.forEach(d=>pool.push([t.el,d])))}
+  else sp.items.forEach(it=>it.df.forEach(d=>pool.push([it.el,d])));
+  const txt=card.title+card.desc;
+  const dd=d=>d.replace(/不全$|不良$/,'');let r=pool.map(([el,d])=>({el,d,hit:(!el||txt.includes(el))&&txt.includes(dd(d))}));
+  if(!r.some(x=>x.hit))r=pool.map(([el,d])=>({el,d,hit:!!el&&txt.includes(el)}));
+  return r;
+}
+
+/* ---------- 照片巡檢 viewer ---------- */
+let pvDoc=null,pvI=0,pvFilt=false,pvPageCache={};
+async function pvLoadDoc(){if(pvDoc)return pvDoc;const buf=await ivDB.get('pvpdf');if(!buf)throw new Error('找不到 PDF，請重新匯入');pvDoc=await pdfOpen(buf.slice?buf.slice(0):buf);pvPageCache={};return pvDoc}
+async function pvPageCanvas(pi){if(pvPageCache[pi])return pvPageCache[pi];const doc=await pvLoadDoc();const pg=await doc.getPage(pi+1);
+  const sc=Math.min(3.2,2600/pg.getViewport({scale:1}).height);const vp=pg.getViewport({scale:sc});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+  await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;c._sc=sc;const ks=Object.keys(pvPageCache);if(ks.length>=3)delete pvPageCache[ks[0]];pvPageCache[pi]=c;return c}
+function pvCandsNow(c){const sp=S.spaces.find(x=>x.name===c.sp);const cs=pvCands(c,S.spaces,S.pv.dmap);
+  return cs.map(x=>{const it=sp&&sp.items.find(i=>i.el===x.el&&i.df.includes(x.d));return Object.assign(x,{it,done:!!(it&&it.fx&&it.fx.includes(x.d))})}).filter(x=>x.it)}
+function pvOpen(i){if(!S.pv)return;pvI=Math.max(0,i<0?0:i);$('pvBox').classList.add('show');pvRender()}
+function pvList(){return S.pv.cards.map((c,i)=>i).filter(i=>!pvFilt||!S.pv.cards[i].st)}
+async function pvRender(){const c=S.pv.cards[pvI];if(!c)return;const L=pvList();
+  $('pvCnt').textContent=`${pvI+1} / ${S.pv.cards.length}`;$('pvFilt').classList.toggle('on',pvFilt);
+  const cs=pvCandsNow(c);
+  $('pvBody').innerHTML=`<div><span class="pvSp">${esc(c.sp)}</span>${c.st?`<span class="pvSt ${c.st}">${c.st==='ok'?'已改善':'未改善'}</span>`:''}</div>
+   <div class="pvTitle">${esc(c.title)}</div>${c.desc?`<div class="pvDesc">${esc(c.desc)}</div>`:''}
+   <div class="sub" style="color:#b8c7d4">對應缺失（橘框＝照片判斷最可能的項目；可單獨點選）</div>
+   <div class="pvCands">${cs.map((x,k)=>`<button class="pvC ${x.hit?'hit':''} ${x.done?'done':''}" data-pvc="${k}">${esc(x.el+x.d)}</button>`).join('')||'<span class="sub" style="color:#b8c7d4">找不到對應項目，請回清單手動勾選</span>'}</div>
+   <div class="sub" style="color:#b8c7d4;margin-top:10px">初驗照片 ${c.photos.length} 張（點照片放大）</div>
+   <div class="pvGrid" id="pvGrid">${c.photos.map((p,k)=>`<canvas data-pvph="${k}" width="10" height="10" style="aspect-ratio:${p[3]}/${p[4]}"></canvas>`).join('')}</div>`;
+  $('pvBody').scrollTop=0;const my=pvI;
+  for(let k=0;k<c.photos.length;k++){if(my!==pvI)return;const [pi,x,y,w,h]=c.photos[k];try{const pc=await pvPageCanvas(pi);if(my!==pvI)return;const sc=pc._sc;const cv=document.querySelector(`[data-pvph="${k}"]`);if(!cv)return;
+    cv.width=Math.round(w*sc);cv.height=Math.round(h*sc);cv.getContext('2d').drawImage(pc,x*sc,y*sc,w*sc,h*sc,0,0,cv.width,cv.height)}catch(e){toast(e.message||'照片讀取失敗');return}}
+}
+function pvMark(ok){const c=S.pv.cards[pvI];const cs=pvCandsNow(c);const tg=cs.some(x=>x.hit)?cs.filter(x=>x.hit):cs;
+  tg.forEach(x=>{x.it.fx=x.it.fx||[];const k=x.it.fx.indexOf(x.d);if(ok&&k<0)x.it.fx.push(x.d);if(!ok&&k>=0)x.it.fx.splice(k,1)});
+  c.st=ok?'ok':'ng';save();renderSpaces();renderImp();pvStep(1,true)}
+function pvStep(dir,auto){const L=pvList();if(!L.length){pvClose();return}
+  let pos=L.indexOf(pvI);if(pos<0){pos=L.findIndex(i=>i>pvI);if(dir<0)pos--;}else pos+=dir;
+  if(pos>=L.length){if(auto){pvClose();const {all,done}=fxStats();toast(`照片巡檢完成，已改善 ${done}／${all} 項`);fxDoneCheck(null)}return}
+  if(pos<0)return;pvI=L[pos];pvRender()}
+function pvClose(){$('pvBox').classList.remove('show');$('pvZoom').classList.remove('show');pvPageCache={}}
+async function pvZoom(k){const c=S.pv.cards[pvI];const [pi,x,y,w,h]=c.photos[k];const doc=await pvLoadDoc();const pg=await doc.getPage(pi+1);
+  const sc=Math.min(8,(window.innerWidth*(window.devicePixelRatio||1)*1.5)/w);const vp=pg.getViewport({scale:sc});const cv=document.createElement('canvas');cv.width=Math.round(w*sc);cv.height=Math.round(h*sc);
+  cv.style.width='100%';cv.style.height='auto';
+  await pg.render({canvasContext:cv.getContext('2d'),viewport:vp,transform:[1,0,0,1,-x*sc,-y*sc]}).promise;
+  const z=$('pvZoom');z.innerHTML='';z.appendChild(cv);z.classList.add('show')}
+function pvClick(t,d){
+  if(t.id==='pvX'){pvClose();return true}
+  if(t.id==='pvFilt'){pvFilt=!pvFilt;$('pvFilt').classList.toggle('on',pvFilt);if(pvFilt&&S.pv.cards[pvI].st){const L=pvList();if(L.length){pvI=L[0];pvRender()}}return true}
+  if(t.id==='pvOk'){pvMark(true);return true}
+  if(t.id==='pvNg'){pvMark(false);return true}
+  if(t.id==='pvPrev'){pvStep(-1);return true}
+  if(t.id==='pvNext'){pvStep(1);return true}
+  if(d.pvc!==undefined){const x=pvCandsNow(S.pv.cards[pvI])[+d.pvc];if(x){x.it.fx=x.it.fx||[];const k=x.it.fx.indexOf(x.d);if(k>=0)x.it.fx.splice(k,1);else x.it.fx.push(x.d);save();renderSpaces();renderImp();t.classList.toggle('done',k<0)}return true}
+  return false}
+document.addEventListener('click',e=>{const cv=e.target.closest('[data-pvph]');if(cv){pvZoom(+cv.dataset.pvph);return}if(e.target.closest('#pvZoom'))$('pvZoom').classList.remove('show')});
 
 /* ---------- toc & preview ---------- */
 function openToc(){
