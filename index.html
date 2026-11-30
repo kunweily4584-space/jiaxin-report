@@ -112,6 +112,57 @@ pre#out{white-space:pre-wrap;word-break:break-all;font:14px/1.7 inherit;margin:0
 .toc .cnt{background:var(--org-soft);color:var(--org);border-radius:10px;padding:1px 8px;font-size:12px;flex:none}
 .chip.edit{background:#fff;border:1px dashed var(--warn);color:var(--warn)}
 .subrow{display:flex;justify-content:space-between;align-items:center;margin:8px 0 2px}.subrow .sub{margin:0}.eb{display:flex;gap:6px}
+.ivEmpty{border:2px dashed var(--line);border-radius:12px;padding:40px 10px;text-align:center;color:var(--mute)}
+.ivZoomWrap{overflow:auto;max-height:72vh;border:1px solid var(--line);border-radius:10px;background:#fff;-webkit-overflow-scrolling:touch}
+.ivInner{position:relative}
+.ivInner img{width:100%;display:block;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pin{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;border:2.5px solid;background:rgba(255,255,255,.92);font-size:12px;font-weight:700;padding:0;display:flex;align-items:center;justify-content:center;font-family:inherit;line-height:1}
+.pin.mv{box-shadow:0 0 0 4px var(--org)}
+.ivCatH{border-left:5px solid;padding-left:8px;font-weight:700;margin:12px 0 4px;display:flex;justify-content:space-between;align-items:center}
+.ivCatH small{font-weight:500;color:var(--mute)}
+.ivRow{display:flex;gap:8px;align-items:center;padding:7px 2px;border-bottom:1px solid var(--line)}
+.ivN{min-width:26px;height:26px;border-radius:50%;border:2.5px solid;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none;padding:0 3px;background:#fff}
+.ivN.big2{min-width:36px;height:36px;font-size:15px}
+.ivCats{display:flex;gap:6px}
+.ivCatB{flex:1;border:2px solid var(--c);color:var(--c);background:#fff;border-radius:10px;padding:8px 0;font-weight:700;font-size:15px;font-family:inherit}
+.ivCatB.on{background:var(--c);color:#fff}
+.crop{position:fixed;inset:0;background:#0d1b2a;z-index:70;display:none;flex-direction:column}
+.crop.show{display:flex}
+.cropTop{color:#fff;padding:12px;text-align:center;font-size:14px}
+#cropWrap{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:12px;min-height:0}
+#cropCv{touch-action:none}
+.crop .foot{display:flex;gap:8px;padding:10px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.crop .foot .btn{flex:1;padding:11px 0}
+.tip{background:var(--org-soft);color:var(--org);border-radius:8px;padding:8px 10px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+#printArea{display:none}
+@media print{@page{size:A4 landscape;margin:0}body{padding:0;background:#fff}body>*:not(#printArea){display:none!important}#printArea{display:block!important}#printArea img{width:100%;display:block}}
+.space .hd{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.drag{color:var(--mute);font-size:20px;line-height:1;padding:4px 6px 4px 0;touch-action:none;cursor:grab;flex:none}
+.space.dragging{position:relative;z-index:6;box-shadow:0 12px 28px rgba(27,58,92,.28);border-color:var(--pri)}
+body.dragmode{overscroll-behavior:none}
+body.dragmode .space:not(.dragging){transition:transform .15s}
+.chip .sp{color:var(--org);margin-right:3px;font-size:12px}
+.chip.on .sp{color:#fff}
+.chip .pdel{color:var(--warn);margin-left:6px;font-weight:700}
+.chip.other{border-style:dashed;background:#fff}
+.chip.other.on{background:var(--acc);border-style:solid}
+.addbox{display:inline-flex;gap:4px;align-items:center}
+.addbox input{width:10em;padding:6px 9px;font-size:14px;border:1px solid var(--acc);border-radius:8px;font-family:inherit}
+.pel{color:var(--org)}
+.sheet .prev.lp{font-weight:400;font-size:14px;line-height:1.6;background:var(--bg);border-radius:10px;padding:8px 10px;max-height:6.6em;overflow:auto;margin-top:8px}
+.lpH{color:var(--navy);font-weight:700}
+.lpCur{color:var(--org);background:var(--org-soft);border-radius:4px;padding:0 2px}
+.chkCard.todo{border:2px solid var(--org);box-shadow:0 0 0 4px var(--org-soft)}
+.chkCard.ok{border:2px solid var(--acc)}
+.chkSt{font-size:12px;font-weight:700;border-radius:10px;padding:3px 9px}
+.chkCard.todo .chkSt{background:var(--org-soft);color:var(--org)}
+.chkCard.ok .chkSt{background:var(--acc-soft);color:var(--acc-d)}
+.chkRow{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500;padding:6px 0}
+#cvSeg .chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.cvOpt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;margin-top:6px;font-family:inherit;color:var(--navy)}
+.cvOpt b{display:block;font-size:15px}.cvOpt small{color:var(--mute);font-size:12px}
+.cvOpt.on{border-color:var(--acc);background:var(--acc-soft)}
+.credit{text-align:center;font-size:11px;color:var(--mute);opacity:.8;letter-spacing:.5px;margin:6px 0 4px}
 .hide{display:none!important}
 .pay{display:flex;gap:6px;flex-wrap:wrap}
 </style>
@@ -123,6 +174,7 @@ pre#out{white-space:pre-wrap;word-break:break-all;font:14px/1.7 inherit;margin:0
     <button data-m="building">初驗・大樓</button>
     <button data-m="house">初驗・透天</button>
     <button data-m="re">複驗</button>
+    <button data-m="iv">內驗</button>
   </div>
   <div class="stripe"></div>
 </header>
@@ -133,6 +185,7 @@ pre#out{white-space:pre-wrap;word-break:break-all;font:14px/1.7 inherit;margin:0
     <div class="row"><label>案場編號</label><input type="text" id="caseNo" autocapitalize="characters" placeholder="N261118C1A"><button class="btn sm" id="todayBtn">今日</button></div>
     <div class="row"><label>區域</label><div class="pay"><button class="chip" data-rg="N">N 南嘉雲</button><button class="chip" data-rg="K">K 高屏東</button></div></div>
     <div class="row"><label>案場名稱</label><input type="text" id="caseName" placeholder="建案名稱"></div>
+    <div class="row ivOnly"><label>戶別</label><input type="text" id="unit" placeholder="例：2F-B5"></div>
     <div class="row"><label>客戶名稱</label><input type="text" id="client" placeholder="業主姓名"></div>
     <div class="row"><label>付款</label>
       <div class="pay" id="paySeg">
@@ -144,6 +197,18 @@ pre#out{white-space:pre-wrap;word-break:break-all;font:14px/1.7 inherit;margin:0
     </div>
     <div class="row"><label>開始</label><input type="text" id="start" inputmode="numeric" placeholder="1400"><button class="btn sm" data-now="start">現在</button></div>
     <div class="row"><label>結束</label><input type="text" id="end" inputmode="numeric" placeholder="1645"><button class="btn sm" data-now="end">現在</button></div>
+  </div>
+
+  <div class="card chkOnly chkCard" id="sec-chk" data-toc="客戶資料核對">
+    <h2><span class="t">客戶資料核對</span><span class="chkSt" id="chkSt"></span></h2>
+    <label class="chkRow"><input type="checkbox" class="chk" id="chkPaper"><span>客戶紙本資料已核對</span></label>
+    <div class="sub">客變</div>
+    <div class="pay" id="cvSeg"><button class="chip" data-cv="none">無客變</button><button class="chip" data-cv="yes">有客變</button></div>
+    <div id="cvRes" class="hide">
+      <div class="sub">客變核對結果（會自動寫進備註）</div>
+      <button class="cvOpt" data-cvres="ok"><b>客變核對項目無誤</b><small>與客變內容完全相符</small></button>
+      <button class="cvOpt" data-cvres="done"><b>核對客變完成</b><small>已幫客人核對，但與客變有出入</small></button>
+    </div>
   </div>
 
   <div class="card initOnly" id="sec-notes" data-toc="備註">
@@ -171,15 +236,31 @@ pre#out{white-space:pre-wrap;word-break:break-all;font:14px/1.7 inherit;margin:0
     <textarea id="reNote" placeholder="例：頂樓水塔層施工為全建案統一修繕，故後續才會修繕"></textarea>
   </div>
 
-  <div class="card" id="sec-spaces" data-toc="各空間">
+  <div class="card notIv" id="sec-spaces" data-toc="各空間">
     <h2><span class="t">各空間</span> <button class="btn sm pri" id="addSpace">＋ 新增空間</button></h2>
     <div id="spaces"></div>
+  </div>
+
+  <div class="card ivOnly" id="sec-iv" data-toc="內驗標記">
+    <h2><span class="t">內驗標記</span><span><button class="btn sm" id="ivRot">↻ 旋轉</button></span></h2>
+    <div class="row"><button class="btn pri" id="ivPhoto" style="flex:1;padding:10px 0">📷 拍平面圖</button><button class="btn" id="ivAlbum" style="flex:1;padding:10px 0">相簿選圖</button></div>
+    <input type="file" id="ivFileCam" accept="image/*" capture="environment" hidden><input type="file" id="ivFile" accept="image/*" hidden>
+    <div class="row" style="justify-content:space-between"><span class="sub" style="margin:0">點圖上位置新增缺失，點圓圈可修改</span><span class="pay"><button class="chip" data-zoom="1">1x</button><button class="chip" data-zoom="2">2x</button><button class="chip" data-zoom="3">3x</button></span></div>
+    <div id="ivMoveTip" class="tip hide"><span>點平面圖上的新位置</span><button class="btn sm" id="ivMoveCancel">取消</button></div>
+    <div id="ivPlan"></div>
+  </div>
+
+  <div class="card ivOnly" id="sec-ivlist" data-toc="內驗清單">
+    <h2><span class="t">內驗清單</span><span><button class="btn sm pri" id="ivOut">產生 A4 圖</button></span></h2>
+    <div class="sub" style="margin-top:0">依土建→水電→門窗自動連續編號</div>
+    <div id="ivList"></div>
   </div>
 
   <div class="card" id="sec-out" data-toc="報告預覽">
     <h2><span class="t">報告預覽</span> <button class="btn sm" id="copy2">複製</button></h2>
     <pre id="out"></pre>
   </div>
+  <div class="credit">design by annjohn 與 測試小精靈</div>
 </main>
 
 <div class="bar">
@@ -190,6 +271,9 @@ pre#out{white-space:pre-wrap;word-break:break-all;font:14px/1.7 inherit;margin:0
 
 <div class="toast" id="toast"></div>
 
+<div class="crop" id="crop"><div class="cropTop">拖曳四個橘色角點，對齊圖紙邊緣</div><div id="cropWrap"><canvas id="cropCv"></canvas></div><div class="foot"><button class="btn" id="cropCancel">取消</button><button class="btn" id="cropRot">↻ 旋轉</button><button class="btn" id="cropFull">用整張</button><button class="btn pri" id="cropOk">確定</button></div></div>
+<div class="sheet" id="ivSheet"><div class="box" id="ivSheetBox"></div></div>
+<div id="printArea"></div>
 <div class="sheet" id="sheet"><div class="box" id="sheetBox"></div></div>
 <div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
 
@@ -246,7 +330,7 @@ function addBtn(kind,label){return editK===kind?'':`<button class="chip add" dat
 let S=store.get(LS_CUR,null)||blank('building');
 let openIdx=-1, selItem=-1;
 
-function blank(mode){return{mode,caseNo:'',caseName:'',client:'',pay:'匯款',start:'',end:'',notes:[],common:JSON.parse(JSON.stringify(DEFAULT_COMMON)),reNote:'',spaces:[],ts:Date.now()}}
+function blank(mode){return{mode,caseNo:'',caseName:'',client:'',pay:'匯款',start:'',end:'',notes:[],common:JSON.parse(JSON.stringify(DEFAULT_COMMON)),reNote:'',spaces:[],iv:{imgId:null,marks:[]},unit:'',ts:Date.now()}}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1400)}
@@ -301,24 +385,361 @@ const QUICK=[
  [/飾蓋|排風蓋|蓋板/,['未安裝','收邊填縫','破損']]
 ];
 function quickOf(el){for(const [re,arr] of QUICK){if(re.test(el))return arr}return DFG[0][1]}
+
+/* ---------- learning defect panel (shared by space sheet & 內驗 sheet) ---------- */
+if(!custom.rel)custom.rel={};if(!custom.star)custom.star={};if(!custom.use)custom.use={};if(!custom.elUse)custom.elUse={};
+let PORD={},EORD={};
+function saveCustom(){store.set(LS_CUSTOM,custom)}
+function REL(el){const k=el.trim();return custom.rel[k]||quickOf(k).slice()}
+function relEnsure(el){const k=el.trim();if(!custom.rel[k])custom.rel[k]=quickOf(k).slice();return custom.rel[k]}
+function useOf(el){const k=el.trim();return custom.use[k]=custom.use[k]||{}}
+function starOf(el){return custom.star[el.trim()]||[]}
+function ordRel(el){const k=el.trim(),arr=REL(k);let o=PORD[k];
+  if(!o){const st=starOf(k),u=custom.use[k]||{};o=arr.slice().sort((a,b)=>{const sa=st.indexOf(a),sb=st.indexOf(b);if(sa>=0||sb>=0){if(sa<0)return 1;if(sb<0)return -1;return sa-sb}return (u[b]||0)-(u[a]||0)||arr.indexOf(a)-arr.indexOf(b)});PORD[k]=o}
+  return o.filter(v=>arr.includes(v)).concat(arr.filter(v=>!o.includes(v)))}
+function elOrd(gname,arr){let o=EORD[gname];if(!o){const u=custom.elUse;o=arr.slice().sort((a,b)=>(u[b]||0)-(u[a]||0)||arr.indexOf(a)-arr.indexOf(b));EORD[gname]=o}
+  return o.filter(v=>arr.includes(v)).concat(arr.filter(v=>!o.includes(v)))}
+function bumpEl(v){custom.elUse[v]=(custom.elUse[v]||0)+1;saveCustom()}
+let PN={item:null,rerender:null,more:false,mg:false,adding:false};
+function panelReset(){PN.more=false;PN.mg=false;PN.adding=false}
+function panelHTML(it){
+  const el=(it.el||'').trim();if(!el)return '<div class="sub">先選物件，或在上方輸入物件名稱</div>';
+  const rel=ordRel(el),st=starOf(el);
+  const chip=(d,other)=>{const on=it.df.includes(d);
+    if(PN.mg&&!other){const s=st.includes(d);return `<button class="chip ${s?'star':''}" data-pstar="${esc(d)}"><span class="sp">${s?'★':'☆'}</span>${esc(d)}<span class="pdel" data-pdel="${esc(d)}">×</span></button>`}
+    return `<button class="chip ${on?'on':''} ${other?'other':''}" data-pdf="${esc(d)}">${!other&&st.includes(d)?'<span class="sp">★</span>':''}${esc(d)}</button>`};
+  const extra=it.df.filter(d=>!rel.includes(d));
+  let h=`<div class="subrow"><span class="sub"><b class="pel">${esc(el)}</b> 的缺失</span><span class="eb">${PN.mg?'<button class="btn sm" data-prestore="1">還原預設</button>':''}<button class="btn sm" data-pmg="1">${PN.mg?'完成':'管理'}</button></span></div>`;
+  h+=`<div class="chips">${rel.map(d=>chip(d,false)).join('')}${PN.mg?'':extra.map(d=>chip(d,true)).join('')}`;
+  if(!PN.mg)h+=PN.adding?`<span class="addbox"><input id="pAddIn" placeholder="新增「${esc(el)}」的缺失"><button class="btn sm pri" data-paddok="1">✓</button></span>`:`<button class="chip add" data-padd="1">＋ 新增</button>`;
+  h+='</div>';
+  if(PN.mg)h+=`<div class="sub">點選項＝★置頂（再點取消），點 ×＝從「${esc(el)}」移除</div>`;
+  else if(PN.more){const all=[...new Set(DEFECTS.concat(custom.df))].filter(d=>!rel.includes(d));
+    h+=DFG.map(g=>{const a=g[1].filter(d=>all.includes(d));return a.length?`<div class="grp"><span class="gl">${g[0]}</span>${a.map(d=>chip(d,true)).join('')}</div>`:''}).join('');
+    const cu=custom.df.filter(d=>all.includes(d)&&!DEFECTS.includes(d));if(cu.length)h+=`<div class="grp"><span class="gl">自訂</span>${cu.map(d=>chip(d,true)).join('')}</div>`;
+    h+=`<div class="sub">從這裡選的缺失，會自動加進「${esc(el)}」的常用清單</div>`}
+  else h+=`<button class="btn" data-pmore="1" style="width:100%;margin-top:8px">其他缺失 ⋯</button>`;
+  return h;
+}
+function panelClick(t,d,e){
+  const it=PN.item;if(!it||!t.closest('.sheet'))return false;
+  const el=(it.el||'').trim();
+  const del=e.target.closest('[data-pdel]');
+  if(del){const v=del.dataset.pdel;const L=relEnsure(el);const k=L.indexOf(v);if(k>=0)L.splice(k,1);const s=custom.star[el];if(s&&s.includes(v))s.splice(s.indexOf(v),1);delete PORD[el];saveCustom();PN.rerender();return true}
+  if(d.pstar!==undefined){const v=d.pstar;const s=custom.star[el]=custom.star[el]||[];const k=s.indexOf(v);if(k>=0)s.splice(k,1);else s.push(v);delete PORD[el];saveCustom();PN.rerender();return true}
+  if(d.pdf!==undefined){const v=d.pdf;const k=it.df.indexOf(v);
+    if(k>=0)it.df.splice(k,1);else{it.df.push(v);const u=useOf(el);u[v]=(u[v]||0)+1;if(!REL(el).includes(v))relEnsure(el).push(v);saveCustom()}
+    save();PN.rerender();return true}
+  if(d.pmore!==undefined){PN.more=true;PN.rerender();return true}
+  if(d.pmg!==undefined){PN.mg=!PN.mg;PN.adding=false;delete PORD[el];PN.rerender();return true}
+  if(d.prestore!==undefined){delete custom.rel[el];delete custom.star[el];delete PORD[el];saveCustom();PN.rerender();toast('已還原「'+el+'」的預設缺失');return true}
+  if(d.padd!==undefined){PN.adding=true;PN.rerender();setTimeout(()=>{const i=$('pAddIn');if(i)i.focus()},30);return true}
+  if(d.paddok!==undefined){panelAddOk();return true}
+  return false;
+}
+function panelAddOk(){const it=PN.item;if(!it)return;const el=it.el.trim();const s=(($('pAddIn')||{}).value||'').trim();PN.adding=false;
+  if(s){const L=relEnsure(el);if(!L.includes(s))L.push(s);if(!it.df.includes(s))it.df.push(s);const u=useOf(el);u[s]=(u[s]||0)+1;saveCustom();save();toast('已加入「'+el+'」的缺失')}PN.rerender()}
+document.addEventListener('keydown',e=>{if(e.target.id==='pAddIn'&&e.key==='Enter'){e.preventDefault();panelAddOk()}});
+function livePrev(sp,j){
+  if(!sp)return '';
+  const parts=sp.items.map((x,k)=>{const t=esc(x.el+x.df.join('、'));if(!t)return '';return k===j?`<b class="lpCur">${t}</b>`:t}).filter(Boolean);
+  const ex=(sp.extra||'').trim().replace(/[。，,.]+$/,'');if(ex)parts.push(esc(ex));
+  const i=S.spaces.indexOf(sp);const pad=S.spaces.length>=10;const n=S.mode==='re'?'':(pad?String(i+1).padStart(2,'0'):String(i+1))+'.';
+  return `<span class="lpH">${n}${esc(sp.name||'（未命名）')}：</span>${parts.join('，')||'…'}`;
+}
+
+/* ---------- drag reorder spaces ---------- */
+let DR=null,lpT=null,suppressClick=false;
+function spEls(){return [...document.querySelectorAll('#spaces > .space')]}
+document.addEventListener('pointerdown',e=>{
+  const hd=e.target.closest('#spaces .space .hd');if(!hd||(e.button&&e.button>0))return;
+  const i=+hd.dataset.toggle;const sx=e.clientX,sy=e.clientY;
+  if(e.target.closest('.drag')){e.preventDefault();startDrag(i,sy);return}
+  clearTimeout(lpT);
+  const mv=ev=>{if(Math.hypot(ev.clientX-sx,ev.clientY-sy)>8)cancel()};
+  const cancel=()=>{clearTimeout(lpT);document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',cancel);document.removeEventListener('pointercancel',cancel)};
+  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',cancel);document.addEventListener('pointercancel',cancel);
+  lpT=setTimeout(()=>{cancel();startDrag(i,sy)},420);
+});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('#spaces .hd'))e.preventDefault()});
+document.addEventListener('touchmove',e=>{if(DR)e.preventDefault()},{passive:false});
+function startDrag(i,y){
+  if(S.spaces.length<2||DR)return;
+  if(openIdx>=0){openIdx=-1;renderSpaces()}
+  const els=spEls();const el=els[i];if(!el)return;
+  try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
+  const sc=window.scrollY;const rects=els.map(x=>{const r=x.getBoundingClientRect();return {top:r.top+sc,h:r.height}});
+  DR={i,to:i,y0:y,y,els,rects,el,gap:rects[i].h+8,sc0:sc};
+  el.classList.add('dragging');document.body.classList.add('dragmode');
+  document.addEventListener('pointermove',dragMove);document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
+  requestAnimationFrame(autoScroll);
+}
+function dragMove(e){if(!DR)return;DR.y=e.clientY;dragLayout()}
+function dragLayout(){
+  const dy=DR.y-DR.y0+(window.scrollY-DR.sc0);
+  DR.el.style.transform=`translateY(${dy}px)`;
+  const r=DR.rects[DR.i];const c=r.top+r.h/2+dy;let to=DR.i;
+  DR.rects.forEach((rr,k)=>{const m=rr.top+rr.h/2;if(k<DR.i&&c<m)to=Math.min(to,k);if(k>DR.i&&c>m)to=Math.max(to,k)});
+  DR.to=to;
+  DR.els.forEach((x,k)=>{if(k===DR.i)return;let s=0;if(DR.i<to&&k>DR.i&&k<=to)s=-DR.gap;if(DR.i>to&&k<DR.i&&k>=to)s=DR.gap;x.style.transform=s?`translateY(${s}px)`:''});
+}
+function autoScroll(){if(!DR)return;const top=165,bot=window.innerHeight-95;let v=0;
+  if(DR.y<top)v=-Math.min(18,(top-DR.y)/4);else if(DR.y>bot)v=Math.min(18,(DR.y-bot)/4);
+  if(v){window.scrollBy(0,v);dragLayout()}requestAnimationFrame(autoScroll)}
+function dragEnd(){
+  if(!DR)return;const {i,to}=DR;
+  document.removeEventListener('pointermove',dragMove);document.removeEventListener('pointerup',dragEnd);document.removeEventListener('pointercancel',dragEnd);
+  DR.els.forEach(x=>x.style.transform='');DR.el.classList.remove('dragging');document.body.classList.remove('dragmode');DR=null;
+  suppressClick=true;setTimeout(()=>suppressClick=false,400);
+  if(to!==i){const [m]=S.spaces.splice(i,1);S.spaces.splice(to,0,m);save()}
+  renderSpaces();
+}
+
 let sheetJ=-1, sheetMore=false;
-function openSheet(j){sheetJ=j;sheetMore=false;renderSheet();$('sheet').classList.add('show')}
-function closeSheet(){if(editK==='df')editK=null;const sp=cur();if(sp&&sheetJ>=0&&sp.items[sheetJ]){const it=sp.items[sheetJ];if(!it.df.length&&!it.el.trim())sp.items.splice(sheetJ,1);else if(!it.df.length)sp.items.splice(sheetJ,1)}sheetJ=-1;$('sheet').classList.remove('show');save();renderSpaces()}
+function openSheet(j){sheetJ=j;sheetMore=false;panelReset();renderSheet();$('sheet').classList.add('show')}
+function closeSheet(){if(editK==='df')editK=null;PN.item=null;const sp=cur();if(sp&&sheetJ>=0&&sp.items[sheetJ]){const it=sp.items[sheetJ];if(!it.df.length&&!it.el.trim())sp.items.splice(sheetJ,1);else if(!it.df.length)sp.items.splice(sheetJ,1)}sheetJ=-1;$('sheet').classList.remove('show');save();renderSpaces()}
 function renderSheet(){
   const sp=cur();if(!sp||!sp.items[sheetJ])return;const it=sp.items[sheetJ];
-  const ed=editK==='df';const hid=custom.hide.df||[];
-  const q=quickOf(it.el).filter(d=>!hid.includes(d)||it.df.includes(d));
-  const chip=d=>ed?`<button class="chip edit" data-hidex="df|${custom.df.includes(d)&&!DEFECTS.includes(d)?1:0}|${esc(d)}">${esc(d)} ×</button>`:`<button class="chip ${it.df.includes(d)?'on':''}" data-sdf="${esc(d)}">${esc(d)}</button>`;
-  const extra=it.df.filter(d=>!q.includes(d)&&!DEFECTS.includes(d)&&!custom.df.includes(d));
+  PN.item=it;PN.rerender=renderSheet;
+  const keep=$('sheetMid')?$('sheetMid').scrollTop:0;
   $('sheetBox').innerHTML=`<div class="top"><div class="row" style="margin:0"><input type="text" class="elin" id="sheetEl" value="${esc(it.el)}" placeholder="物件"></div>
-   <div class="prev" id="sheetPrev">${esc(it.el+it.df.join('、'))||'…'}</div></div>
-   <div class="mid"><div class="subrow"><span class="sub">常用</span>${editBtns('df')}</div><div class="chips">${q.map(chip).join('')}${extra.map(chip).join('')}</div>
-   ${sheetMore||ed?DFG.concat([['自訂',custom.df]]).map(g=>{const arr=g[1].filter(d=>!q.includes(d)&&(g[0]==='自訂'||!hid.includes(d)||it.df.includes(d)));return `<div class="grp"><span class="gl">${g[0]}</span>${arr.map(chip).join('')}${g[0]==='自訂'&&!ed?'<button class="chip add" data-addcustom="df">＋</button>':''}</div>`}).join(''):`<button class="btn" id="sheetMore" style="width:100%;margin-top:8px">更多缺失 ▾</button>`}</div>
+   <div class="prev lp" id="sheetPrev">${livePrev(sp,sheetJ)}</div></div>
+   <div class="mid" id="sheetMid">${panelHTML(it)}</div>
    <div class="foot"><button class="btn" id="sheetDel" style="color:var(--warn)">刪除此物件</button><button class="btn pri" id="sheetDone">完成</button></div>`;
+  $('sheetMid').scrollTop=keep;
 }
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 
-function rerenderLists(){renderNotes();renderSpaces();if(sheetJ>=0)renderSheet()}
+function rerenderLists(){renderNotes();renderSpaces();if(sheetJ>=0)renderSheet();if(ivEditing>=0)renderIvSheet()}
+
+/* ================= 內驗 (builder internal inspection) ================= */
+const IVC=[['土建','#e07f00'],['水電','#0089b0'],['門窗','#00968e']];
+const IV_MW=['窗','門','大門','落地窗','三合一門','門框','門檻','門板','門扇','淋浴拉門','窗框','軌道','門擋'];
+const IV_SD=['電箱','資訊座','弱電箱','插座','門鈴','冷排飾蓋','排風蓋','維修空間蓋板','水龍頭','馬桶','面盆','浴缸','地排','地排蓋','管線','熱水器'];
+function ivGuess(el){if(IV_MW.some(x=>el===x||el.startsWith(x)))return '門窗';if(IV_SD.some(x=>el.startsWith(x)))return '水電';return '土建'}
+function ivEnsure(){if(!S.iv)S.iv={imgId:null,marks:[]};if(!S.iv.marks)S.iv.marks=[];if(S.unit===undefined)S.unit=''}
+function ivOrdered(){const m=S.iv.marks;return IVC.flatMap(([c])=>m.filter(x=>x.cat===c))}
+function ivNum(mk){return ivOrdered().indexOf(mk)+1}
+function ivLine(mk){return (mk.el||'')+(mk.df||[]).join('、')}
+function ivText(){
+  const L=[];const o=ivOrdered().filter(m=>ivLine(m));
+  IVC.forEach(([c])=>{const g=o.filter(m=>m.cat===c);if(!g.length)return;L.push('');L.push(c+'：');g.forEach(m=>L.push(ivNum(m)+'.'+ivLine(m)))});
+  return L;
+}
+/* ---- image store (IndexedDB) ---- */
+const ivDB={db:null,
+  open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);try{const r=indexedDB.open('jx-iv',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
+  async get(k){const db=await this.open();return new Promise((res,rej)=>{const q=db.transaction('img').objectStore('img').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})},
+  async put(k,v){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('img','readwrite');t.objectStore('img').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+};
+const ivMem={};let ivImg={id:null,url:null,w:0,h:0};
+async function ivLoadImg(){
+  ivEnsure();const id=S.iv.imgId;if(!id){ivImg={id:null,url:null};return}
+  if(ivImg.id===id&&ivImg.url)return;
+  let url=ivMem[id];if(!url){try{url=await ivDB.get(id)}catch(e){}}
+  if(!url){ivImg={id:null,url:null};return}
+  const im=await loadImg(url);ivImg={id,url,w:im.naturalWidth,h:im.naturalHeight};
+}
+function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src})}
+async function ivSaveImg(url){const id='p'+Date.now();ivMem[id]=url;try{await ivDB.put(id,url)}catch(e){toast('手機空間不足或瀏覽器限制，平面圖只存在這次開啟')}S.iv.imgId=id;ivImg={id:null,url:null};save();await ivLoadImg();renderIv()}
+
+/* ---- crop / straighten ---- */
+let crop=null;
+async function ivPickFile(file){
+  if(!file)return;
+  const url=URL.createObjectURL(file);let im;try{im=await loadImg(url)}catch(e){toast('讀不到這張圖');return}
+  const max=2200,sc=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));
+  const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  crop={src:c,pts:[[.04,.04],[.96,.04],[.96,.96],[.04,.96]]};openCrop();
+}
+function openCrop(){$('crop').classList.add('show');drawCrop()}
+function cropRotate(){const s=crop.src,c=document.createElement('canvas');c.width=s.height;c.height=s.width;const g=c.getContext('2d');g.translate(c.width,0);g.rotate(Math.PI/2);g.drawImage(s,0,0);crop.src=c;crop.pts=crop.pts.map(([x,y])=>[1-y,x]);crop.pts=[crop.pts[3],crop.pts[0],crop.pts[1],crop.pts[2]];drawCrop()}
+function drawCrop(){
+  const cv=$('cropCv'),wrap=$('cropWrap');const W=wrap.clientWidth-24,H=wrap.clientHeight-24;const s=crop.src;
+  const k=Math.min(W/s.width,H/s.height);cv.width=Math.round(s.width*k);cv.height=Math.round(s.height*k);crop.k=k;
+  const g=cv.getContext('2d');g.drawImage(s,0,0,cv.width,cv.height);
+  const P=crop.pts.map(([x,y])=>[x*cv.width,y*cv.height]);
+  g.fillStyle='rgba(27,58,92,.45)';g.beginPath();g.rect(0,0,cv.width,cv.height);g.moveTo(...P[0]);for(let i=3;i>=0;i--)g.lineTo(...P[i]);g.closePath();g.fill('evenodd');
+  g.strokeStyle='#f18d03';g.lineWidth=2;g.beginPath();g.moveTo(...P[0]);P.slice(1).forEach(p=>g.lineTo(...p));g.closePath();g.stroke();
+  P.forEach(p=>{g.beginPath();g.arc(p[0],p[1],13,0,7);g.fillStyle='rgba(241,141,3,.35)';g.fill();g.lineWidth=3;g.stroke()});
+}
+function cropPointer(){
+  const cv=$('cropCv');let drag=-1;
+  const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+  cv.addEventListener('pointerdown',e=>{const [x,y]=pos(e);let best=-1,bd=1e9;crop.pts.forEach((p,i)=>{const d=Math.hypot((p[0]-x)*cv.width,(p[1]-y)*cv.height);if(d<bd){bd=d;best=i}});if(bd<60){drag=best;cv.setPointerCapture(e.pointerId);e.preventDefault()}});
+  cv.addEventListener('pointermove',e=>{if(drag<0)return;const [x,y]=pos(e);crop.pts[drag]=[Math.min(1,Math.max(0,x)),Math.min(1,Math.max(0,y))];drawCrop()});
+  const up=()=>{drag=-1};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+}
+function warp(src,pts){
+  const sw=src.width,sh=src.height;const Q=pts.map(([x,y])=>[x*sw,y*sh]);
+  const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  let ow=Math.max(d(Q[0],Q[1]),d(Q[3],Q[2])),oh=Math.max(d(Q[0],Q[3]),d(Q[1],Q[2]));
+  const sc=Math.min(1,2000/Math.max(ow,oh));ow=Math.round(ow*sc);oh=Math.round(oh*sc);
+  const [x0,y0]=Q[0],[x1,y1]=Q[1],[x2,y2]=Q[2],[x3,y3]=Q[3];
+  const dx1=x1-x2,dx2=x3-x2,dy1=y1-y2,dy2=y3-y2,sx=x0-x1+x2-x3,sy=y0-y1+y2-y3;
+  let g=0,h=0;if(Math.abs(sx)>1e-9||Math.abs(sy)>1e-9){const den=dx1*dy2-dx2*dy1;g=(sx*dy2-dx2*sy)/den;h=(dx1*sy-sx*dy1)/den}
+  const a=x1-x0+g*x1,b=x3-x0+h*x3,c=x0,dd=y1-y0+g*y1,e=y3-y0+h*y3,f=y0;
+  const sd=src.getContext('2d').getImageData(0,0,sw,sh).data;
+  const out=document.createElement('canvas');out.width=ow;out.height=oh;const og=out.getContext('2d');const od=og.createImageData(ow,oh);const o=od.data;
+  for(let j=0;j<oh;j++){const v=(j+.5)/oh;for(let i=0;i<ow;i++){const u=(i+.5)/ow;const w=g*u+h*v+1;let X=(a*u+b*v+c)/w-.5,Y=(dd*u+e*v+f)/w-.5;
+    if(X<0)X=0;if(Y<0)Y=0;if(X>sw-1.001)X=sw-1.001;if(Y>sh-1.001)Y=sh-1.001;
+    const xi=X|0,yi=Y|0,fx=X-xi,fy=Y-yi;const p=(yi*sw+xi)*4,q=p+sw*4;const k=(j*ow+i)*4;
+    for(let ch=0;ch<3;ch++){o[k+ch]=(sd[p+ch]*(1-fx)+sd[p+4+ch]*fx)*(1-fy)+(sd[q+ch]*(1-fx)+sd[q+4+ch]*fx)*fy}o[k+3]=255}}
+  og.putImageData(od,0,0);return out;
+}
+async function cropDone(full){
+  const out=full?crop.src:warp(crop.src,crop.pts);
+  const url=out.toDataURL('image/jpeg',.85);$('crop').classList.remove('show');crop=null;
+  if(S.iv.marks.length)toast('已換平面圖，原本的標記位置請確認');
+  await ivSaveImg(url);
+}
+async function ivRotate(){
+  if(!ivImg.url)return;const im=await loadImg(ivImg.url);const c=document.createElement('canvas');c.width=im.naturalHeight;c.height=im.naturalWidth;
+  const g=c.getContext('2d');g.translate(c.width,0);g.rotate(Math.PI/2);g.drawImage(im,0,0);
+  S.iv.marks.forEach(m=>{const x=m.x,y=m.y;m.x=1-y;m.y=x});await ivSaveImg(c.toDataURL('image/jpeg',.88));
+}
+
+/* ---- plan view & marks ---- */
+let ivZoom=1,ivMoving=-1,ivEditing=-1,ivEditNew=false,ivSheetMore=false,ivCatManual=false;
+async function renderIv(){
+  ivEnsure();if(S.mode!=='iv')return;await ivLoadImg();
+  $('unit').value=S.unit||'';
+  const box=$('ivPlan');
+  if(!ivImg.url){box.innerHTML='<div class="ivEmpty">先拍這一戶的平面圖<br><small>拍完可以拖四個角拉正、裁切</small></div>';}
+  else{
+    box.innerHTML=`<div class="ivZoomWrap" id="ivZW"><div class="ivInner" id="ivIn" style="width:${ivZoom*100}%"><img src="${ivImg.url}" alt="" draggable="false">${S.iv.marks.map((m,i)=>{const col=(IVC.find(c=>c[0]===m.cat)||IVC[0])[1];return `<button class="pin ${i===ivMoving?'mv':''}" data-pin="${i}" style="left:${m.x*100}%;top:${m.y*100}%;border-color:${col};color:${col}">${ivNum(m)}</button>`}).join('')}</div></div>`;
+  }
+  document.querySelectorAll('[data-zoom]').forEach(b=>b.classList.toggle('on',+b.dataset.zoom===ivZoom));
+  $('ivMoveTip').classList.toggle('hide',ivMoving<0);
+  const o=ivOrdered();
+  $('ivList').innerHTML=IVC.map(([c,col])=>{const g=o.filter(m=>m.cat===c);return `<div class="ivCat"><div class="ivCatH" style="border-color:${col};color:${col}">${c}<small>${g.length}項</small></div>${g.map(m=>`<div class="ivRow" data-ivedit="${S.iv.marks.indexOf(m)}"><span class="ivN" style="border-color:${col};color:${col}">${ivNum(m)}</span>${esc(ivLine(m)||'（未填）')}</div>`).join('')||'<div class="sub" style="margin:4px 0 8px">尚無</div>'}</div>`}).join('');
+}
+function ivTap(e){
+  const inn=$('ivIn');if(!inn)return;if(e.target.closest('[data-pin]'))return;
+  const r=inn.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(x<0||x>1||y<0||y>1)return;
+  if(ivMoving>=0){const m=S.iv.marks[ivMoving];m.x=x;m.y=y;ivMoving=-1;save();renderIv();toast('已移動');return}
+  S.iv.marks.push({cat:S.iv.lastCat||'土建',el:'',df:[],x,y});ivEditing=S.iv.marks.length-1;ivEditNew=true;ivCatManual=false;ivSheetMore=false;renderIv();openIvSheet();
+}
+function openIvSheet(){panelReset();renderIvSheet();$('ivSheet').classList.add('show')}
+function closeIvSheet(){const m=S.iv.marks[ivEditing];if(m&&!m.el.trim()&&!m.df.length)S.iv.marks.splice(ivEditing,1);ivEditing=-1;$('ivSheet').classList.remove('show');save();renderIv()}
+function renderIvSheet(){
+  const m=S.iv.marks[ivEditing];if(!m)return;PN.item=m;PN.rerender=()=>{renderIvSheet();renderIv()};
+  const keep=$('ivMid')?$('ivMid').scrollTop:0;const ed=editK==='df';const hid=custom.hide.df||[];
+  const catBtns=IVC.map(([c,col])=>`<button class="ivCatB ${m.cat===c?'on':''}" data-ivcat="${c}" style="--c:${col}">${c}</button>`).join('');
+  let mid='';
+  if(!m.el){
+    mid=`<div class="subrow"><span class="sub">① 選物件（或在上方直接打字）</span></div>`+ELG.map(g=>{const arr=elOrd(g[0],visD('el',g[1]));return arr.length?`<div class="grp"><span class="gl">${g[0]}</span>${arr.map(v=>`<button class="chip" data-ivel="${esc(v)}">${esc(v)}</button>`).join('')}</div>`:''}).join('')+(custom.el.length?`<div class="grp"><span class="gl">自訂</span>${custom.el.map(v=>`<button class="chip" data-ivel="${esc(v)}">${esc(v)}</button>`).join('')}</div>`:'');
+  }else{
+    mid=`<div style="text-align:right"><button class="btn sm" id="ivChEl">換物件</button></div>`+panelHTML(m);
+  }
+  $('ivSheetBox').innerHTML=`<div class="top"><div class="ivCats">${catBtns}</div>
+   <div class="row" style="margin:8px 0 0"><span class="ivN big2" style="border-color:${(IVC.find(c=>c[0]===m.cat)||IVC[0])[1]};color:${(IVC.find(c=>c[0]===m.cat)||IVC[0])[1]}">${ivNum(m)}</span><input type="text" class="elin" id="ivEl" value="${esc(m.el)}" placeholder="物件"></div>
+   <div class="prev" id="ivPrev">${esc(ivLine(m))||'…'}</div></div>
+   <div class="mid" id="ivMid">${mid}</div>
+   <div class="foot"><button class="btn" id="ivDel" style="color:var(--warn)">刪除</button>${ivEditNew?'':'<button class="btn" id="ivMove">移動位置</button>'}<button class="btn pri" id="ivDone">完成</button></div>`;
+  $('ivMid').scrollTop=keep;
+}
+function ivClick(t,d){
+  if(t.id==='ivPhoto'){$('ivFileCam').click();return true}
+  if(t.id==='ivAlbum'){$('ivFile').click();return true}
+  if(t.id==='ivRot'){ivRotate();return true}
+  if(d.zoom){ivZoom=+d.zoom;renderIv();return true}
+  if(t.id==='cropRot'){cropRotate();return true}
+  if(t.id==='cropOk'){cropDone(false);return true}
+  if(t.id==='cropFull'){cropDone(true);return true}
+  if(t.id==='cropCancel'){$('crop').classList.remove('show');crop=null;return true}
+  if(t.id==='ivMoveCancel'){ivMoving=-1;renderIv();return true}
+  if(d.pin!==undefined||d.ivedit!==undefined){ivEditing=+(d.pin??d.ivedit);ivEditNew=false;ivSheetMore=false;ivCatManual=true;openIvSheet();return true}
+  const m=S.iv&&S.iv.marks[ivEditing];
+  if(d.ivcat&&m){m.cat=d.ivcat;S.iv.lastCat=d.ivcat;ivCatManual=true;save();renderIvSheet();renderIv();return true}
+  if(d.ivel&&m){m.el=d.ivel;bumpEl(d.ivel);if(!ivCatManual&&ivEditNew)m.cat=ivGuess(m.el);save();renderIvSheet();renderIv();return true}
+  if(t.id==='ivChEl'&&m){m.el='';renderIvSheet();return true}
+  if(d.ivdf&&m){const k=m.df.indexOf(d.ivdf);if(k>=0)m.df.splice(k,1);else m.df.push(d.ivdf);save();renderIvSheet();renderIv();return true}
+  if(t.id==='ivMore'){ivSheetMore=true;renderIvSheet();return true}
+  if(t.id==='ivFreeAdd'&&m){const v=$('ivFree').value.trim();if(v&&!m.df.includes(v)){m.df.push(v);save()}renderIvSheet();renderIv();return true}
+  if(t.id==='ivDone'){if(editK==='df')editK=null;closeIvSheet();return true}
+  if(t.id==='ivDel'){S.iv.marks.splice(ivEditing,1);ivEditing=-1;$('ivSheet').classList.remove('show');save();renderIv();return true}
+  if(t.id==='ivMove'){ivMoving=ivEditing;ivEditing=-1;$('ivSheet').classList.remove('show');renderIv();toast('點平面圖上的新位置');return true}
+  if(t.id==='ivOut'){chkGuard(ivExport);return true}
+  if(t.id==='ivDl'){try{const a=document.createElement('a');a.href=ivOutUrl;a.download=ivFileName()+'.jpg';document.body.appendChild(a);a.click();a.remove()}catch(e){toast('此環境無法下載，請長按圖片儲存')}return true}
+  if(t.id==='ivShare'){ivShare();return true}
+  if(t.id==='ivPrint'){try{$('printArea').innerHTML=`<img src="${ivOutUrl}">`;window.print()}catch(e){toast('此環境無法列印')}return true}
+  return false;
+}
+function ivFileName(){return ['內驗',S.caseName,S.unit,S.client].filter(Boolean).join('_').replace(/[\\/:*?"<>|]/g,'-')}
+async function ivShare(){
+  try{const b=await (await fetch(ivOutUrl)).blob();const f=new File([b],ivFileName()+'.jpg',{type:'image/jpeg'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:ivFileName()})}else toast('這支手機不支援直接分享，請用下載')}
+  catch(e){if(e&&e.name!=='AbortError')toast('分享失敗，請用下載')}
+}
+
+/* ---- A4 output ---- */
+let ivOutUrl='';
+function wrapText(g,t,w){const out=[];let line='';for(const ch of t){if(g.measureText(line+ch).width>w&&line){out.push(line);line=ch}else line+=ch}if(line)out.push(line);return out}
+async function ivExport(){
+  await ivLoadImg();if(!ivImg.url){toast('還沒有平面圖');return}
+  try{await document.fonts.ready}catch(e){}
+  const W=2480,H=1754,M=70,F='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.strokeStyle='#222';g.lineWidth=3;g.strokeRect(M/2,M/2,W-M,H-M);
+  // header table
+  const hy=M,hh=150,hx=M,hw=W-2*M;
+  const today=new Date();const ds=`${today.getFullYear()}/${today.getMonth()+1}/${today.getDate()}`;
+  const cols=[['工地名稱',S.caseName||'',.26],['戶別',S.unit||'',.14],['驗屋日期',ds,.14],['驗屋公司簽核','',.23],['客戶簽核','',.23]];
+  let cx=hx;g.lineWidth=2.5;g.strokeRect(hx,hy,hw,hh);
+  cols.forEach(([k,v,r],i)=>{const cw=hw*r;if(i)g.beginPath(),g.moveTo(cx,hy),g.lineTo(cx,hy+hh),g.stroke();
+    g.fillStyle='#555';g.font=`500 30px ${F}`;g.fillText(k,cx+16,hy+42);g.fillStyle='#111';g.font=`700 46px ${F}`;
+    let tv=v;while(tv&&g.measureText(tv).width>cw-32)tv=tv.slice(0,-1);g.fillText(tv,cx+16,hy+112);cx+=cw});
+  // body
+  const by=hy+hh+30,bh=H-by-M-50;const pw=Math.round(hw*.6),lx=hx+pw+40,lw=hw-pw-40;
+  const im=await loadImg(ivImg.url);const k=Math.min(pw/im.naturalWidth,bh/im.naturalHeight);
+  const iw=im.naturalWidth*k,ih=im.naturalHeight*k,ix=hx+(pw-iw)/2,iy=by+(bh-ih)/2;g.drawImage(im,ix,iy,iw,ih);
+  const R=Math.max(20,Math.min(30,iw/60));
+  S.iv.marks.forEach(m=>{const col=(IVC.find(x=>x[0]===m.cat)||IVC[0])[1];const px=ix+m.x*iw,py=iy+m.y*ih;
+    g.beginPath();g.arc(px,py,R,0,7);g.fillStyle='rgba(255,255,255,.92)';g.fill();g.lineWidth=5;g.strokeStyle=col;g.stroke();
+    g.fillStyle=col;g.font=`700 ${Math.round(R*1.15)}px ${F}`;g.textAlign='center';g.textBaseline='middle';g.fillText(ivNum(m),px,py+1);g.textAlign='left';g.textBaseline='alphabetic'});
+  g.strokeStyle='#bbb';g.lineWidth=2;g.beginPath();g.moveTo(lx-20,by);g.lineTo(lx-20,by+bh);g.stroke();
+  // list with auto-fit
+  const o=ivOrdered().filter(m=>ivLine(m));
+  const layout=(fs,colsN)=>{const colW=(lw-(colsN-1)*30)/colsN;g.font=`500 ${fs}px ${F}`;const lh=fs*1.42;const items=[];
+    IVC.forEach(([cname,col])=>{const grp=o.filter(m=>m.cat===cname);if(!grp.length)return;items.push({h:true,t:cname,col,hgt:fs*1.9});
+      grp.forEach(m=>{const pre=ivNum(m)+'.';const lines=wrapText(g,ivLine(m),colW-fs*1.6);items.push({t:lines,n:pre,col,hgt:lines.length*lh+fs*.25})})});
+    let col=0,y=0;const pos=[];for(const it of items){if(y+it.hgt>bh&&y>0){col++;y=0}pos.push([col,y]);y+=it.hgt}return {ok:col<colsN,items,pos,colW,lh}};
+  let L=null;outer:for(const n of [1,2])for(let fs=40;fs>=22;fs-=2){L=layout(fs,n);if(L.ok){L.fs=fs;L.n=n;break outer}}
+  if(!L.fs){L.fs=22;L.n=2}
+  L.items.forEach((it,i)=>{const [cl,y]=L.pos[i];const x=lx+cl*(L.colW+30),yy=by+y;
+    if(it.h){g.fillStyle=it.col;g.fillRect(x,yy+L.fs*.35,10,L.fs*1.15);g.font=`700 ${Math.round(L.fs*1.1)}px ${F}`;g.fillText(it.t,x+22,yy+L.fs*1.35);return}
+    g.font=`700 ${L.fs}px ${F}`;g.fillStyle=it.col;g.fillText(it.n,x,yy+L.fs);g.font=`500 ${L.fs}px ${F}`;g.fillStyle='#111';it.t.forEach((ln,j)=>g.fillText(ln,x+L.fs*1.6,yy+L.fs+j*L.lh))});
+  if(!o.length){g.fillStyle='#999';g.font=`500 32px ${F}`;g.fillText('（尚無缺失）',lx,by+40)}
+  g.fillStyle='#888';g.font=`400 24px ${F}`;chkEnsure();const cvn=S.chk.cv==='yes'&&S.chk.cvRes?'備註：'+CV_NOTE[S.chk.cvRes]:'';
+  if(cvn){g.fillStyle='#111';g.font=`700 30px ${F}`;g.fillText(cvn,lx,by+bh+30);g.fillStyle='#888';g.font=`400 24px ${F}`}
+  g.fillText([S.caseNo,'土建→水電→門窗 依序編號'].filter(Boolean).join('　'),hx,H-M+6);
+  ivOutUrl=c.toDataURL('image/jpeg',.92);
+  modal(`<h3>內驗輸出（A4 橫式）</h3><img src="${ivOutUrl}" style="width:100%;border:1px solid var(--line);border-radius:8px" alt="內驗輸出"><div class="sub">若按鈕無作用，可長按圖片儲存</div><div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn" data-close>關閉</button><button class="btn" id="ivDl">下載圖片</button><button class="btn" id="ivPrint">列印</button><button class="btn pri" id="ivShare">分享</button></div>`);
+}
+
+
+/* ---------- 客戶資料核對 ---------- */
+const CV_NOTE={ok:'客變核對項目無誤',done:'核對客變完成'};
+function chkEnsure(){if(!S.chk)S.chk={paper:false,cv:'',cvRes:'',auto:''}}
+function chkNeeded(){return S.mode==='building'||S.mode==='house'||S.mode==='iv'}
+function chkDone(){chkEnsure();const c=S.chk;return c.paper&&(c.cv==='none'||(c.cv==='yes'&&!!c.cvRes))}
+function chkSetNote(){const c=S.chk;const want=c.cv==='yes'&&c.cvRes?CV_NOTE[c.cvRes]:'';
+  if(c.auto&&c.auto!==want){const k=S.notes.indexOf(c.auto);if(k>=0)S.notes.splice(k,1)}
+  if(want&&!S.notes.includes(want))S.notes.unshift(want);c.auto=want}
+function renderChk(){chkEnsure();const c=S.chk;
+  $('chkPaper').checked=!!c.paper;
+  document.querySelectorAll('[data-cv]').forEach(b=>b.classList.toggle('on',b.dataset.cv===c.cv));
+  $('cvRes').classList.toggle('hide',c.cv!=='yes');
+  document.querySelectorAll('[data-cvres]').forEach(b=>b.classList.toggle('on',b.dataset.cvres===c.cvRes));
+  const n=1+1+(c.cv==='yes'?1:0),k=(c.paper?1:0)+(c.cv?1:0)+(c.cv==='yes'&&c.cvRes?1:0);const ok=chkDone();
+  const card=$('sec-chk');card.classList.toggle('ok',ok);card.classList.toggle('todo',!ok);
+  $('chkSt').textContent=ok?'✓ 已核對':`尚未核對 ${k}/${n}`;}
+function chkGuard(next){if(!chkNeeded()||chkDone()){next();return}
+  pendingAct=next;modal(`<h3>客戶資料還沒核對完</h3><p class="sub" style="font-size:14px">紙本資料或客變狀況還沒確認，要先去核對嗎？</p><div class="row" style="margin-top:12px"><button class="btn" data-chkgo="1" style="flex:1">仍要繼續</button><button class="btn pri" data-chkfix="1" style="flex:1">去核對</button></div>`)}
+let pendingAct=null;
+
 /* ---------- toc & preview ---------- */
 function openToc(){
   const cards=[...document.querySelectorAll('.card[data-toc]')].filter(c=>!c.classList.contains('hide'));
@@ -398,7 +819,11 @@ function build(){
   if(S.pay)h+='（'+S.pay+'）';
   if(h)L.push(h);
   if(S.start||S.end)L.push((S.start?S.start+'開始':'')+(S.start&&S.end?'/':'')+(S.end?S.end+'結束':''));
-  if(S.mode==='re'){
+  if(S.mode==='iv'){
+    if(S.unit)L.splice(1,0,'戶別：'+S.unit);
+    chkEnsure();const cvn=S.chk.cv==='yes'&&S.chk.cvRes?CV_NOTE[S.chk.cvRes]:'';if(cvn){L.push('');L.push('備註：');L.push('1.'+cvn)}
+    L.push(...ivText());
+  }else if(S.mode==='re'){
     if(S.reNote.trim()){L.push('');L.push('註：'+S.reNote.trim())}
     S.spaces.forEach(sp=>{const t=spaceText(sp);if(!sp.name&&!t)return;L.push('');L.push(sp.name+'：'+t)});
   }else{
@@ -414,7 +839,7 @@ function build(){
       L.pop();
     }
   }
-  if(S.mode!=='re'&&S.areaInc){const a=areaText();if(a){L.push('');L.push('坪數：');L.push(a)}}
+  if(S.mode!=='re'&&S.mode!=='iv'&&S.areaInc){const a=areaText();if(a){L.push('');L.push('坪數：');L.push(a)}}
   // collapse accidental double blanks
   return L.join('\n').replace(/\n{3,}/g,'\n\n').trim();
 }
@@ -423,8 +848,12 @@ function renderOut(){$('out').textContent=build()||'（尚無內容）'}
 /* ---------- render ---------- */
 function renderMode(){
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
-  document.querySelectorAll('.initOnly').forEach(e=>e.classList.toggle('hide',S.mode==='re'));
+  document.querySelectorAll('.initOnly').forEach(e=>e.classList.toggle('hide',S.mode==='re'||S.mode==='iv'));
+  document.querySelectorAll('.chkOnly').forEach(e=>e.classList.toggle('hide',S.mode==='re'));
   document.querySelectorAll('.reOnly').forEach(e=>e.classList.toggle('hide',S.mode!=='re'));
+  document.querySelectorAll('.ivOnly').forEach(e=>e.classList.toggle('hide',S.mode!=='iv'));
+  document.querySelectorAll('.notIv').forEach(e=>e.classList.toggle('hide',S.mode==='iv'));
+  renderIv();
 }
 function renderHead(){
   ['caseNo','caseName','client','start','end','reNote'].forEach(k=>$(k).value=S[k]||'');
@@ -459,19 +888,19 @@ function renderSpaces(){
         <div class="sub">已記錄（點一下可修改）</div>
         <div class="items">${sp.items.map((it,j)=>`<div class="item"><span data-selitem="${j}">${esc(it.el)}${esc(it.df.join('、'))}</span><button class="x" data-delitem="${j}">×</button></div>`).join('')||'<span class="sub">點下方物件，會跳出缺失選單</span>'}</div>
         <div class="subrow"><span class="sub">物件</span>${editBtns('el')}</div>
-        ${ELG.map(g=>{const c=qc('el',g[1],'el',false);return c?`<div class="grp"><span class="gl">${g[0]}</span>${c}</div>`:''}).join('')}<div class="grp"><span class="gl">自訂</span>${editK==='el'?custom.el.map(v=>`<button class="chip edit" data-hidex="el|1|${esc(v)}">${esc(v)} ×</button>`).join(''):chipRow(custom.el,'el')}${addBtn('el')}</div>
+        ${ELG.map(g=>{const c=qc('el',elOrd(g[0],g[1]),'el',false);return c?`<div class="grp"><span class="gl">${g[0]}</span>${c}</div>`:''}).join('')}<div class="grp"><span class="gl">自訂</span>${editK==='el'?custom.el.map(v=>`<button class="chip edit" data-hidex="el|1|${esc(v)}">${esc(v)} ×</button>`).join(''):chipRow(custom.el,'el')}${addBtn('el')}</div>
         <div class="sub">其他（直接打字，會接在最後）</div>
         <textarea data-extra="${i}" placeholder="例：浴櫃管線滲水">${esc(sp.extra||'')}</textarea>
         <div class="row" style="margin-top:8px;justify-content:space-between">
-          <span><button class="btn sm" data-mv="${i}" data-d="-1">↑ 上移</button> <button class="btn sm" data-mv="${i}" data-d="1">↓ 下移</button></span>
+          <span class="sub" style="margin:0">按住標題可拖曳排序</span>
           <span><button class="btn sm" data-delsp="${i}" style="color:var(--warn)">刪除空間</button> <button class="btn sm pri" data-next="${i}">下一個空間 →</button></span>
         </div>
       </div>`;
     }
-    return `<div class="space ${open?'open':''}" id="sp${i}"><div class="hd" data-toggle="${i}"><span class="num">${n}</span><span class="nm">${esc(sp.name||'（未命名）')}<span class="sm-txt">${esc(summary)}</span></span><span>${open?'▲':'▼'}</span></div>${bd}</div>`;
+    return `<div class="space ${open?'open':''}" id="sp${i}"><div class="hd" data-toggle="${i}"><span class="drag" aria-label="拖曳排序">≡</span><span class="num">${n}</span><span class="nm">${esc(sp.name||'（未命名）')}<span class="sm-txt">${esc(summary)}</span></span><span>${open?'▲':'▼'}</span></div>${bd}</div>`;
   }).join('')||'<div class="sub">還沒有空間，按「＋ 新增空間」開始</div>';
 }
-function renderAll(){renderArea();renderMode();renderHead();renderNotes();renderCommon();renderSpaces();renderOut()}
+function renderAll(){renderChk();renderArea();renderMode();renderHead();renderNotes();renderCommon();renderSpaces();renderOut()}
 
 /* ---------- actions ---------- */
 function cur(){return S.spaces[openIdx]}
@@ -484,17 +913,24 @@ function closeModal(){$('modal').classList.remove('show')}
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 
 document.addEventListener('click',e=>{
-  const t=e.target.closest('button,a,[data-toggle],[data-selitem]');if(!t)return;if(t.tagName==='A')e.preventDefault();
+  if(suppressClick&&e.target.closest('#spaces'))return;
+  const t=e.target.closest('button,a,[data-toggle],[data-selitem],[data-ivedit]');if(!t)return;if(t.tagName==='A')e.preventDefault();
   const d=t.dataset;
   if(d.m){if(d.m==='re'&&S.mode!=='re')S._wasHouse=(S.mode==='house');S.mode=d.m;save();renderMode();renderSpaces();return}
+  if(panelClick(t,d,e))return;
+  if(ivClick(t,d))return;
   if(d.editk){editK=editK===d.editk?null:d.editk;rerenderLists();return}
   if(d.restore){custom.hide[d.restore]=[];store.set(LS_CUSTOM,custom);rerenderLists();toast('已還原預設');return}
   if(d.hidex){const [k,c,v]=[d.hidex.split('|')[0],d.hidex.split('|')[1],d.hidex.split('|').slice(2).join('|')];
     if(c==='1'){custom[k]=custom[k].filter(x=>x!==v)}else{custom.hide[k]=custom.hide[k]||[];if(!custom.hide[k].includes(v))custom.hide[k].push(v)}
     store.set(LS_CUSTOM,custom);rerenderLists();return}
   if(t.id==='tocBtn'){openToc();return}
-  if(t.id==='prevBtn'){openPreview();return}
+  if(t.id==='prevBtn'){chkGuard(openPreview);return}
   if(t.id==='prevCopy'){copy();return}
+  if(d.chkgo){closeModal();const f=pendingAct;pendingAct=null;if(f)f();return}
+  if(d.chkfix){closeModal();pendingAct=null;$('sec-chk').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(d.cv){chkEnsure();S.chk.cv=S.chk.cv===d.cv?'':d.cv;if(S.chk.cv!=='yes')S.chk.cvRes='';chkSetNote();save();renderChk();renderNotes();return}
+  if(d.cvres){chkEnsure();S.chk.cvRes=S.chk.cvRes===d.cvres?'':d.cvres;chkSetNote();save();renderChk();renderNotes();return}
   if(d.goto){closeModal();$(d.goto).scrollIntoView({behavior:'smooth',block:'start'});return}
   if(d.gosp!==undefined){closeModal();openIdx=+d.gosp;selItem=-1;renderSpaces();setTimeout(()=>$('sp'+openIdx).scrollIntoView({behavior:'smooth',block:'start'}),30);return}
   if(t.id==='sheetMore'){sheetMore=true;renderSheet();return}
@@ -524,7 +960,7 @@ document.addEventListener('click',e=>{
     if(d.floor){const m=sp.name.match(/^(一|二|三|四|五|六|頂)樓/);sp.name=m?d.floor+sp.name.slice(m[0].length):d.floor+sp.name;save();renderSpaces();return}
     if(d.room){if(/^頂樓/.test(d.room)){sp.name=d.room}else{const m=sp.name.match(/^(一|二|三|四|五|六|頂)樓/);const fl=m&&!/^頂樓水塔/.test(sp.name)?m[0]:'';sp.name=fl+d.room}save();renderSpaces();return}
     if(d.stair){sp.name=d.stair;save();renderSpaces();return}
-    if(d.el){let j=sp.items.findIndex(x=>x.el===d.el);if(j<0){sp.items.push({el:d.el,df:[]});j=sp.items.length-1}openSheet(j);return}
+    if(d.el){bumpEl(d.el);let j=sp.items.findIndex(x=>x.el===d.el);if(j<0){sp.items.push({el:d.el,df:[]});j=sp.items.length-1}openSheet(j);return}
     if(d.df){if(selItem<0||!sp.items[selItem]){sp.items.push({el:'',df:[]});selItem=sp.items.length-1}const it=sp.items[selItem];const k=it.df.indexOf(d.df);if(k>=0)it.df.splice(k,1);else it.df.push(d.df);save();renderSpaces();return}
     if(d.selitem!==undefined){openSheet(+d.selitem);return}
     if(d.delitem!==undefined){sp.items.splice(+d.delitem,1);selItem=-1;save();renderSpaces();return}
@@ -538,11 +974,11 @@ document.addEventListener('click',e=>{
   if(d.confirmdelsp!==undefined){S.spaces.splice(+d.confirmdelsp,1);openIdx=-1;selItem=-1;save();closeModal();renderSpaces();return}
   if(d.close!==undefined){closeModal();return}
   if(t.id==='newBtn'){modal(`<h3>開新案場？</h3><p class="sub">目前內容會留在「紀錄」裡，可再叫回來。</p><div class="row"><button class="btn" data-close>取消</button><button class="btn pri" data-confirmnew>開新案場</button></div>`);return}
-  if(d.confirmnew!==undefined){saveHist();S=blank(S.mode==='re'?'building':S.mode);S.caseNo=todayPrefix();openIdx=-1;selItem=-1;save();closeModal();renderAll();window.scrollTo(0,0);return}
-  if(t.id==='histBtn'){const h=store.get(LS_HIST,[]);modal(`<h3>案場紀錄</h3>${h.map((x,i)=>`<div class="hist"><div>${esc(x.caseNo||'')} ${esc(x.caseName||'')} ${esc(x.client||'')}<br><small>${{building:'初驗大樓',house:'初驗透天',re:'複驗'}[x.mode]}・${new Date(x.ts).toLocaleString('zh-TW',{hour12:false})}</small></div><span><button class="btn sm" data-load="${i}">開啟</button> <button class="btn sm" data-tore="${i}">轉複驗</button></span></div>`).join('')||'<p class="sub">尚無紀錄</p>'}<div class="row" style="margin-top:10px"><button class="btn" data-close>關閉</button></div>`);return}
+  if(d.confirmnew!==undefined){saveHist();S=blank(S.mode==='re'?'building':S.mode);S.chk={paper:false,cv:'',cvRes:'',auto:''};S.caseNo=todayPrefix();openIdx=-1;selItem=-1;save();closeModal();renderAll();window.scrollTo(0,0);return}
+  if(t.id==='histBtn'){const h=store.get(LS_HIST,[]);modal(`<h3>案場紀錄</h3>${h.map((x,i)=>`<div class="hist"><div>${esc(x.caseNo||'')} ${esc(x.caseName||'')} ${esc(x.client||'')}<br><small>${{building:'初驗大樓',house:'初驗透天',re:'複驗',iv:'內驗'}[x.mode]}・${new Date(x.ts).toLocaleString('zh-TW',{hour12:false})}</small></div><span><button class="btn sm" data-load="${i}">開啟</button> <button class="btn sm" data-tore="${i}">轉複驗</button></span></div>`).join('')||'<p class="sub">尚無紀錄</p>'}<div class="row" style="margin-top:10px"><button class="btn" data-close>關閉</button></div>`);return}
   if(d.load!==undefined){const h=store.get(LS_HIST,[]);S=JSON.parse(JSON.stringify(h[+d.load]));openIdx=-1;selItem=-1;store.set(LS_CUR,S);closeModal();renderAll();toast('已開啟');return}
   if(d.tore!==undefined){const h=store.get(LS_HIST,[]);const src=h[+d.tore];const x=JSON.parse(JSON.stringify(src));S=Object.assign(blank('re'),{caseNo:x.caseNo,caseName:x.caseName,client:x.client,pay:x.pay,_wasHouse:x.mode==='house',spaces:x.spaces.map(sp=>({name:sp.name,items:[],extra:''}))});openIdx=-1;selItem=-1;save();closeModal();renderAll();toast('已帶入空間清單，缺失清空');return}
-  if(t.id==='copyBtn'||t.id==='copy2'){copy();return}
+  if(t.id==='copyBtn'||t.id==='copy2'){chkGuard(copy);return}
   if(t.id==='areaCopy'){copy(areaText());return}
   if(t.id==='areaFill'){const have=new Set(parseArea(S.area).flat().map(r=>r.name));const add=S.spaces.map(x=>x.name).filter(n=>n&&!have.has(n));if(!add.length){toast('沒有新的空間名');return}S.area=((S.area||'').replace(/\s+$/,'')+(S.area&&S.area.trim()?'\n':'')+add.map(n=>n+'：').join('\n'));save();renderArea();$('area').focus();return}
   if(t.id==='toTop'){window.scrollTo({top:0,behavior:'smooth'});return}
@@ -554,7 +990,9 @@ document.addEventListener('input',e=>{
   if(['caseNo','caseName','client','start','end','reNote'].includes(t.id)){S[t.id]=t.id==='caseNo'?t.value.toUpperCase():t.value;if(t.id==='caseNo'&&t.value!==S.caseNo){const p=t.selectionStart;t.value=S.caseNo;t.setSelectionRange(p,p)}save();return}
   if(t.id==='area'){S.area=t.value;save();renderArea();return}
   if(t.id==='areaInc'){S.areaInc=t.checked;save();return}
-  if(t.id==='sheetEl'){const it=cur()&&cur().items[sheetJ];if(it){it.el=t.value;$('sheetPrev').textContent=it.el+it.df.join('、');save()}return}
+  if(t.id==='unit'){S.unit=t.value;save();return}
+  if(t.id==='ivEl'){const m=S.iv.marks[ivEditing];if(m){m.el=t.value;$('ivPrev').textContent=ivLine(m)||'…';if(m.el.trim())$('ivMid').innerHTML=`<div style="text-align:right"><button class="btn sm" id="ivChEl">換物件</button></div>`+panelHTML(m);save()}return}
+  if(t.id==='sheetEl'){const it=cur()&&cur().items[sheetJ];if(it){it.el=t.value;$('sheetPrev').innerHTML=livePrev(cur(),sheetJ);$('sheetMid').innerHTML=panelHTML(it);save()}return}
   if(d.note!==undefined){S.notes[+d.note]=t.value;save();return}
   if(d.com!==undefined){S.common[+d.com].t=t.value;save();return}
   if(d.comon!==undefined){S.common[+d.comon].on=t.checked;save();return}
@@ -564,7 +1002,7 @@ document.addEventListener('input',e=>{
   if(d.curel!==undefined){if(selItem<0||!sp.items[selItem]){sp.items.push({el:'',df:[]});selItem=sp.items.length-1}sp.items[selItem].el=t.value;save();updateHd();
     const items=document.querySelectorAll('#sp'+openIdx+' .item span');const it=sp.items[selItem];if(items[selItem])items[selItem].textContent=it.el+(it.df.length?it.df.join('、'):'…');else renderSpaces();return}
 });
-document.addEventListener('change',e=>{if(e.target.id==='areaInc'){S.areaInc=e.target.checked;save();return}if(e.target.dataset.comon!==undefined){S.common[+e.target.dataset.comon].on=e.target.checked;save()}});
+document.addEventListener('change',e=>{if(e.target.id==='chkPaper'){chkEnsure();S.chk.paper=e.target.checked;save();renderChk();return}if(e.target.id==='ivFile'||e.target.id==='ivFileCam'){ivPickFile(e.target.files[0]);e.target.value='';return}if(e.target.id==='areaInc'){S.areaInc=e.target.checked;save();return}if(e.target.dataset.comon!==undefined){S.common[+e.target.dataset.comon].on=e.target.checked;save()}});
 function updateHd(){const sp=cur();const el=$('sp'+openIdx);if(!el)return;const nm=el.querySelector('.hd .nm');nm.innerHTML=esc(sp.name||'（未命名）')+`<span class="sm-txt">${esc(spaceText(sp)||'（尚無缺失）')}</span>`}
 
 async function copy(given){
@@ -579,6 +1017,11 @@ async function copy(given){
 }
 
 if(!S.caseNo)S.caseNo='';
+ivEnsure();
+$('ivPlan').addEventListener('click',ivTap);
+$('ivSheet').addEventListener('click',e=>{if(e.target.id==='ivSheet')closeIvSheet()});
+cropPointer();
+window.addEventListener('resize',()=>{if(crop)drawCrop()});
 renderAll();
 })();
 </script>
