@@ -896,6 +896,10 @@ function impApply(){const R=impR;if(!R)return;
   S.reCom=R.common.map(t=>({t,fx:false}));const m=R.meta||{};
   if(m.name&&!S.caseName)S.caseName=m.name;if(m.client&&!S.client)S.client=m.client;
   S.reSrc={no:m.caseNo||'',n:S.spaces.length};openIdx=-1;impR=null;save();closeModal();renderAll();toast('已匯入，已改善的點一下劃掉')}
+function spAllFixed(sp){const im=sp.items.filter(it=>it.fx);return im.length>0&&im.every(it=>it.df.every(d=>it.fx.includes(d)))}
+function fxDoneCheck(sp){const {all,done}=fxStats();
+  if(all&&done===all&&S.spaces.every(x=>!x.items.some(it=>it.fx)||spAllFixed(x))){modal(`<h3>✓ 現場均已修繕完畢</h3><p class="sub" style="font-size:14px">已改善 ${done}／${all} 項，報告會寫「現場均已修繕完畢」。</p><div class="row" style="margin-top:10px"><button class="btn" data-close style="flex:1">好</button><button class="btn pri" id="prevBtn" style="flex:1.4">看報告</button></div>`);return}
+  if(sp&&spAllFixed(sp))toast('✓ '+(sp.name||'此空間')+'：已全部改善')}
 function fxStats(){let all=0,done=0;S.spaces.forEach(sp=>sp.items.forEach(i=>{all+=i.df.length;done+=i.df.filter(d=>(i.fx||[]).includes(d)).length}));(S.reCom||[]).forEach(c=>{all++;if(c.fx)done++});return {all,done}}
 function renderImp(){if(S.mode!=='re')return;const st=$('impSt'),info=$('impInfo');const {all,done}=fxStats();
   if(S.reSrc&&all){st.textContent=`已改善 ${done}／${all}`;st.parentElement.parentElement.classList.toggle('ok',done===all);info.textContent=`已匯入 ${S.reSrc.no||'初驗報告'}，點各空間的缺失可劃掉已改善的項目`}
@@ -906,9 +910,9 @@ function fxClick(t,d){
   if(t.id==='impTxt'){modal(`<h3>貼上初驗文字報告</h3><textarea id="impTxtIn" rows="8" placeholder="貼上初驗簡易報告（N2611…/建案/客戶 開頭那份）"></textarea><div class="row" style="margin-top:10px"><button class="btn" data-close style="flex:1">取消</button><button class="btn pri" id="impTxtGo" style="flex:1.4">解析</button></div>`);setTimeout(()=>$('impTxtIn').focus(),50);return true}
   if(t.id==='impTxtGo'){const v=$('impTxtIn').value;impShow(parseReportText(v));return true}
   if(t.id==='impGo'){impApply();return true}
-  if(d.fx!==undefined){const [i,j,k]=d.fx.split('|').map(Number);const it=S.spaces[i]&&S.spaces[i].items[j];if(!it)return true;it.fx=it.fx||[];const v=it.df[k];const p=it.fx.indexOf(v);if(p>=0)it.fx.splice(p,1);else it.fx.push(v);save();renderSpaces();renderImp();return true}
-  if(d.fxall!==undefined){const [i,on]=d.fxall.split('|');const sp=S.spaces[+i];sp.items.forEach(it=>it.fx=on==='1'?it.df.slice():[]);save();renderSpaces();renderImp();return true}
-  if(d.rcom!==undefined){const c=S.reCom[+d.rcom];c.fx=!c.fx;save();renderImp();return true}
+  if(d.fx!==undefined){const [i,j,k]=d.fx.split('|').map(Number);const it=S.spaces[i]&&S.spaces[i].items[j];if(!it)return true;it.fx=it.fx||[];const v=it.df[k];const p=it.fx.indexOf(v);if(p>=0)it.fx.splice(p,1);else it.fx.push(v);save();renderSpaces();renderImp();if(p<0)fxDoneCheck(S.spaces[i]);return true}
+  if(d.fxall!==undefined){const [i,on]=d.fxall.split('|');const sp=S.spaces[+i];sp.items.forEach(it=>{if(it.fx)it.fx=on==='1'?it.df.slice():[]});save();renderSpaces();renderImp();if(on==='1')fxDoneCheck(sp);return true}
+  if(d.rcom!==undefined){const c=S.reCom[+d.rcom];c.fx=!c.fx;save();renderImp();if(c.fx)fxDoneCheck(null);return true}
   return false}
 document.addEventListener('change',async e=>{if(e.target.id!=='impFile')return;const f=e.target.files[0];e.target.value='';if(!f)return;
   toast('讀取 PDF 中…');try{const pages=await pdfPages(f);impShow(parseReport(pages))}catch(err){modal(`<h3>讀取失敗</h3><p class="sub" style="font-size:14px">${esc(err&&err.message||String(err))}<br>請確認有網路（第一次需要下載 PDF 解析元件），或改用「貼上文字報告」。</p><div class="row"><button class="btn" data-close style="flex:1">關閉</button></div>`)}});
@@ -1004,6 +1008,7 @@ function build(){
     if(rc.length){L.push('');L.push('共同：');rc.forEach((c,i)=>L.push((i+1)+'.'+c))}
     const sps=S.spaces.filter(sp=>spaceText(sp));
     if(sps.length){L.push('');L.push('各空間：');sps.forEach(sp=>{L.push('');L.push(sp.name+'：'+spaceText(sp))})}
+    else if(!rc.length&&(S.reSrc||S.spaces.length)){L.push('');L.push('現場均已修繕完畢')}
   }else{
     const notes=S.notes.filter(n=>n.trim());
     if(notes.length){L.push('');L.push('備註：');notes.forEach((n,i)=>L.push((i+1)+'.'+n.trim()))}
@@ -1055,7 +1060,7 @@ function renderSpaces(){
   box.innerHTML=S.spaces.map((sp,i)=>{
     const open=i===openIdx;
     const n=S.mode==='re'?'':(pad?String(i+1).padStart(2,'0'):String(i+1))+'.';
-    const summary=spaceText(sp)||'（尚無缺失）';
+    const summary=spaceText(sp)||(S.mode==='re'&&spAllFixed(sp)?'✓ 已全部改善（報告不列出）':'（尚無缺失）');
     let bd='';
     if(open){
       const isHouse=S.mode==='house'||(S.mode==='re'&&S._wasHouse);
