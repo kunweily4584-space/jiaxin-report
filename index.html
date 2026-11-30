@@ -163,6 +163,16 @@ body.dragmode .space:not(.dragging){transition:transform .15s}
 .cvOpt b{display:block;font-size:15px}.cvOpt small{color:var(--mute);font-size:12px}
 .cvOpt.on{border-color:var(--acc);background:var(--acc-soft)}
 .credit{text-align:center;font-size:11px;color:var(--mute);opacity:.8;letter-spacing:.5px;margin:6px 0 4px}
+.fxRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.fxEl{font-weight:700;color:var(--navy);min-width:3em;padding:4px 6px;border-radius:6px;background:var(--pri-soft)}
+.fxD{border:1px solid var(--org);background:#fff;color:var(--ink);border-radius:8px;padding:5px 10px;font-size:14px;font-family:inherit}
+.fxD.done{border-color:var(--line);color:var(--mute);text-decoration:line-through;background:var(--bg)}
+.space.allfx .hd .nm{color:var(--mute);text-decoration:line-through}
+.fxCnt{font-size:12px;font-weight:700;color:var(--org);margin-left:6px}
+.fxCnt.ok{color:var(--acc-d)}
+.impPrev{max-height:50vh;overflow:auto;background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.6}
+.impPrev b{color:var(--navy)}
+.subrow{flex-wrap:wrap;gap:6px}
 .hide{display:none!important}
 .pay{display:flex;gap:6px;flex-wrap:wrap}
 </style>
@@ -231,9 +241,17 @@ body.dragmode .space:not(.dragging){transition:transform .15s}
     <label class="row" style="margin-top:8px;font-size:13px"><input type="checkbox" class="chk" id="areaInc"> 附加到報告最後</label>
   </div>
 
+  <div class="card reOnly" id="sec-imp" data-toc="匯入初驗">
+    <h2><span class="t">匯入初驗報告</span><span class="chkSt" id="impSt"></span></h2>
+    <div class="row"><button class="btn pri" id="impPdf" style="flex:1;padding:10px 0">📄 選擇初驗 PDF</button><button class="btn" id="impTxt" style="flex:1;padding:10px 0">貼上文字報告</button></div>
+    <input type="file" id="impFile" accept="application/pdf,.pdf" hidden>
+    <div class="sub" id="impInfo">匯入後，各空間會列出初驗缺失；已改善的點一下劃掉，報告只輸出未改善的項目</div>
+  </div>
+
   <div class="card reOnly" id="sec-re" data-toc="共同">
     <h2><span class="t">共同（選填）</span></h2>
-    <div class="sub" style="margin-top:0">一行一條，有填才會輸出並自動編號</div>
+    <div id="reComList"></div>
+    <div class="sub" style="margin-top:0">新增其他共同缺失：一行一條，有填才會輸出並自動編號</div>
     <textarea id="reCommon" rows="3" placeholder="例：全室門框45度角收邊填縫"></textarea>
   </div>
 
@@ -759,6 +777,142 @@ function chkGuard(next){if(!chkNeeded()||chkDone()){next();return}
   pendingAct=next;modal(`<h3>客戶資料還沒核對完</h3><p class="sub" style="font-size:14px">紙本資料或客變狀況還沒確認，要先去核對嗎？</p><div class="row" style="margin-top:12px"><button class="btn" data-chkgo="1" style="flex:1">仍要繼續</button><button class="btn pri" data-chkfix="1" style="flex:1">去核對</button></div>`)}
 let pendingAct=null;
 
+/* ---------- 初驗報告解析（PDF / 文字） ---------- */
+const PX_EXTRA=['玄關門','窗戶','地面','龍頭','洗手台','洗滌槽','爐具','排油煙機','油煙管線','沖洗器','修邊條','擋風板','擋風塊','五金','開關','緊急壓扣','冷排孔蓋','總存','室內門框','門把','開關／插座','開關/插座','網路/電話孔','對講機設備','對講機','電器櫃','外蓋','壁面','牆面','地坪','樓梯','扶手','格柵','雨切','水切'];
+function pxEls(){const base=(typeof ELEMENTS!=='undefined'?ELEMENTS:[]).concat((typeof custom!=='undefined'&&custom.el)||[],PX_EXTRA);return [...new Set(base)].filter(Boolean).sort((a,b)=>b.length-a.length)}
+function pxSplit(s){const out=[];let cur='',dep=0;for(const ch of s){if(ch==='('||ch==='（')dep++;if(ch===')'||ch==='）')dep=Math.max(0,dep-1);if(ch==='、'&&!dep){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out.map(x=>x.trim().replace(/[。.]+$/,'')).filter(Boolean)}
+function pxFindEl(tok,ELS){for(const e of ELS)if(tok.startsWith(e))return [e,tok.slice(e.length)];
+  for(const e of ELS){const k=tok.indexOf(e);if(e.length<2&&!/^[外內]/.test(tok.slice(k+1)))continue;if(k>0&&k<=4){let end=k+e.length;const m=tok.slice(end).match(/^(外側|外|內側|內)/);if(m)end+=m[0].length;return [tok.slice(0,end),tok.slice(end)]}}
+  return null}
+/* 依「、」拆，遇到物件就開新的一條，否則接在上一條的缺失 */
+function pxTokens(desc){const ELS=pxEls();const items=[];
+  for(const tok of pxSplit(desc)){const f=pxFindEl(tok,ELS);
+    if(f){const [el,rest]=f;items.push({el,df:rest?[rest]:[]})}
+    else if(items.length)items[items.length-1].df.push(tok);
+    else items.push({el:'',df:[tok]})}
+  return items.filter(i=>i.el||i.df.length)}
+/* 自家簡易報告格式：「，」分物件、「、」分缺失 */
+function pxOwnItems(desc){const ELS=pxEls();return desc.replace(/[。]+$/,'').split(/[，,]/).map(s=>s.trim()).filter(Boolean).map(seg=>{const ts=pxSplit(seg);const f=pxFindEl(ts[0],ELS);
+  if(f)return {el:f[0],df:[f[1],...ts.slice(1)].filter(Boolean)};return {el:'',df:ts}})}
+function pxAddSpace(R,name,items){name=(name||'').replace(/^.*[／/]/,'').trim()||'（未命名）';
+  let sp=R.spaces.find(s=>s.name===name);if(!sp){sp={name,items:[]};R.spaces.push(sp)}
+  for(const it of items){if(!it.el&&!it.df.length)continue;const ex=it.el?sp.items.find(x=>x.el===it.el):null;
+    if(ex)it.df.forEach(d=>{if(!ex.df.includes(d))ex.df.push(d)});else sp.items.push({el:it.el,df:it.df.slice()})}}
+function pxCommon(desc){/* 「油漆牆面：髒污、殘漆、門、窗：髒污、全室室內地板未收邊」→ 多行 */
+  const toks=pxSplit(desc);const out=[];let cur=null;
+  for(let i=0;i<toks.length;i++){const t=toks[i];
+    if(t.includes('：')){cur=t;out.push(cur);continue}
+    const nx=toks[i+1]||'';if(t.length<=2&&nx.includes('：')){toks[i+1]=t+'、'+nx;continue}
+    if(cur&&t.length<=4&&!/^全室/.test(t)){out[out.length-1]+='、'+t;continue}
+    cur=null;out.push(t)}
+  return out}
+function pxLines(pg){const its=pg.items.slice().sort((a,b)=>a.y-b.y||a.x-b.x);const L=[];
+  for(const it of its){let l=L.find(l=>Math.abs(l.y-it.y)<3.5);if(!l){l={y:it.y,items:[]};L.push(l)}l.items.push(it)}
+  L.forEach(l=>{l.items.sort((a,b)=>a.x-b.x);l.x=l.items[0].x;let t='',end=null;for(const i of l.items){if(end!==null&&i.x-end>6)t+=' ';t+=i.s;end=i.x+i.w}l.t=t.trim();l.end=end});
+  return L.sort((a,b)=>a.y-b.y)}
+function parseReport(pages){
+  const R={meta:{},spaces:[],common:[],fmt:''};
+  const PL=pages.map(pxLines);const allT=PL.flat().map(l=>l.t);
+  const find=re=>{for(const t of allT){const m=t.match(re);if(m)return m[1].trim()}return ''};
+  R.meta.caseNo=find(/(?:專案名稱|案件編號)[：:]\s*([A-Z]\d{6}[A-Z0-9]+)/);
+  R.meta.client=find(/(?:委託單位|委託人)[：:]\s*([^\s：]+)/);
+  let nm=find(/建案／社區名稱[：:]\s*([^\s]+)/),unit=find(/棟別／戶別[：:]\s*([^\s]+)/);
+  if(!nm){const loc=find(/專案地點[：:]\s*(.+?)(?:\s{2,}|報告製作|$)/);const m=loc.match(/^(\S+)\s+(\S+)$/);if(m){nm=m[1];unit=m[2]}else nm=loc}
+  R.meta.name=nm;R.meta.unit=unit;
+  /* A：D 編號格式（D001 空間：缺失…） */
+  const seen=new Set();
+  PL.forEach((lines,pi)=>{lines.forEach((l,li)=>{const m=l.t.match(/^D(\d{3})\s*([^：:]{1,20})[：:]\s*(.+)$/);if(!m||seen.has(m[1]))return;
+    let txt=m[3];const pw=pages[pi].w;let k=li;
+    while(lines[k+1]&&lines[k+1].y-lines[k].y<20&&Math.abs(lines[k+1].x-l.x)<4&&!/^D\d{3}/.test(lines[k+1].t)&&lines[k].end>pw*0.78){k++;txt+=lines[k].t}
+    seen.add(m[1]);const sp=m[2].trim();
+    if(/共同/.test(sp))(txt.includes('：')?pxCommon(txt):[txt.replace(/[。]+$/,'')]).forEach(c=>{if(!R.common.includes(c))R.common.push(c)});
+    else pxAddSpace(R,sp,pxTokens(txt))})});
+  if(seen.size){R.fmt='D編號格式';return R}
+  /* B：缺失分類表（位置／說明／備註），一頁可能有多個表 */
+  const GEN=['其他',''],SOFT=['牆面','地面','天花板'];
+  PL.forEach((lines,pi)=>{const pg=pages[pi];
+    const heads=pg.items.filter(i=>i.s.trim()==='位置'&&pg.items.some(j=>j.s.trim()==='說明'&&Math.abs(j.y-i.y)<4)).sort((a,b)=>a.y-b.y);if(!heads.length)return;
+    const dl=lines.find(l=>/^地點[：:\s]/.test(l.t)&&!/專案地點/.test(l.t));const dname=dl?dl.t.replace(/^地點[：:\s]+/,'').trim():'';
+    heads.forEach((hp,hi)=>{const y0=hp.y+5,y1=heads[hi+1]?heads[hi+1].y-4:(dl?dl.y-4:pg.h);
+      const hr=pg.items.find(i=>i.s.trim()==='備註'&&Math.abs(i.y-hp.y)<4);const remX=hr?hr.x-30:pg.w;
+      const inSeg=pg.items.filter(i=>i.y>y0&&i.y<y1);
+      const vert=inSeg.filter(i=>i.x<hp.x-15&&i.s.trim().length===1).sort((a,b)=>a.y-b.y);
+      const body=inSeg.filter(i=>!(i.x<hp.x-15&&i.s.trim().length===1)&&i.x<remX&&i.y<pg.h-55&&!/^(第|頁|\d+)$|第\s*\d+\s*頁/.test(i.s.trim()));
+      const dx=Math.min(...body.filter(i=>i.x>hp.x+40).map(i=>i.x),pg.w);
+      const els=body.filter(i=>i.x<dx-4).sort((a,b)=>a.y-b.y);const ds=body.filter(i=>i.x>=dx-4).sort((a,b)=>a.y-b.y);
+      const rows=els.map(e=>({el:e.s.trim(),y:e.y,parts:[]}));
+      ds.forEach(d=>{let best=null,bd=1e9;rows.forEach(r=>{const dd=Math.abs(r.y-d.y);if(dd<bd){bd=dd;best=r}});if(best)best.parts.push(d.s.trim())});
+      const name=(heads.length===1&&dname)?dname:vert.map(i=>i.s.trim()).join('')||dname;
+      const ELS=pxEls();const its=[];
+      rows.forEach(r=>{const desc=r.parts.join('');if(!desc)return;
+        if(GEN.includes(r.el)){pxTokens(desc).forEach(x=>its.push(x));return}
+        let cur={el:r.el,df:[]};its.push(cur);
+        pxSplit(desc).forEach(t=>{const e=SOFT.includes(r.el)?ELS.find(e=>e.length>=2&&t.startsWith(e)&&t.length>e.length):null;
+          if(e){cur={el:e,df:[t.slice(e.length)]};its.push(cur)}else cur.df.push(t)})});
+      const ok=its.filter(x=>x.df.length);if(ok.length)pxAddSpace(R,name,ok)})});
+  /* 共同缺失（查驗表第一頁） */
+  PL.forEach((lines,pi)=>{const pg=pages[pi];const lab=pg.items.find(i=>i.s.trim()==='共同缺失');if(!lab)return;const st=pg.items.find(i=>i.s.trim()==='案場狀況');
+    const col=lines.filter(l=>l.items.some(i=>i.x>lab.x+60&&i.x<lab.x+200)).map(l=>({y:l.y,t:l.items.filter(i=>i.x>lab.x+60).map(i=>i.s).join('').trim()}))
+      .filter(l=>l.t&&!/第\s*\d+\s*頁|本報告/.test(l.t)&&(!st||Math.abs(l.y-lab.y)<Math.abs(l.y-st.y)));
+    let cur=null;col.forEach(l=>{if(/^\d+[.、]/.test(l.t)){cur=l.t.replace(/^\d+[.、]\s*/,'');R.common.push(cur)}else if(/：$/.test(l.t)){cur=null}else if(cur!==null&&R.common.length){R.common[R.common.length-1]+=l.t}});
+    R.common=R.common.map(c=>c.replace(/[。]+$/,''))});
+  R.fmt=R.spaces.length?'缺失分類表格式':'';
+  return R;
+}
+function parseReportText(txt){
+  const R={meta:{},spaces:[],common:[],fmt:'文字'};const lines=txt.replace(/\r/g,'').split('\n').map(s=>s.trim());
+  const h=lines.find(l=>/^[NK]\d{6}[A-Z0-9]+\//.test(l));if(h){const p=h.replace(/[（(].*$/,'').split('/');R.meta.caseNo=p[0];R.meta.name=p[1]||'';R.meta.client=p[2]||''}
+  let sec='';
+  for(const l of lines){if(!l)continue;
+    if(/^備註[：:]?/.test(l)){sec='note';continue}if(/^共同[：:]?$/.test(l)){sec='com';continue}if(/^各空間[：:]?$/.test(l)){sec='sp';continue}
+    const d=l.match(/^D\d{3}\s*([^：:]{1,20})[：:]\s*(.+)$/);if(d){if(/共同/.test(d[1]))pxCommon(d[2]).forEach(c=>R.common.push(c));else pxAddSpace(R,d[1],pxTokens(d[2]));continue}
+    const m=l.match(/^(?:\d+[.、])?\s*([^：:，,、]{1,16})[：:]\s*(.*)$/);const isSp=m&&/廳|房|室|臥|衛|浴|陽台|露台|車庫|水塔|樓|梯|玄關|廊|空間|電梯/.test(m[1]);
+    if(sec==='com'&&!isSp){const c=l.replace(/^\d+[.、]\s*/,'').replace(/[。]+$/,'');if(c)R.common.push(c);continue}
+    if(isSp&&!/^\d{4}開始/.test(l)){sec='sp';pxAddSpace(R,m[1],/[，,]/.test(m[2])||!/、/.test(m[2])?pxOwnItems(m[2]):pxTokens(m[2]))}
+  }
+  return R;
+}
+
+/* ---------- 複驗匯入與勾選 ---------- */
+const PDFJS_V='6.2.108';
+async function loadPdfjs(){if(window.__pdfjs)return window.__pdfjs;const base=window.PDFJS_BASE||`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_V}/`;
+  const m=await import(base+'legacy/build/pdf.min.mjs');m.GlobalWorkerOptions.workerSrc=base+'legacy/build/pdf.worker.min.mjs';window.__pdfjs={m,base};return window.__pdfjs}
+async function pdfPages(file){const {m,base}=await loadPdfjs();
+  const doc=await m.getDocument({data:new Uint8Array(await file.arrayBuffer()),cMapUrl:base+'cmaps/',cMapPacked:true,standardFontDataUrl:base+'standard_fonts/',verbosity:0}).promise;
+  const pages=[];for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p);const vp=pg.getViewport({scale:1});const tc=await pg.getTextContent();
+    pages.push({w:vp.width,h:vp.height,items:tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str,x:i.transform[4],y:vp.height-i.transform[5],w:i.width}))});
+    if(p%10===0)toast(`讀取中 ${p}/${doc.numPages} 頁`)}
+  return pages}
+let impR=null;
+function impShow(R){impR=R;const n=R.spaces.reduce((a,s)=>a+s.items.reduce((b,i)=>b+i.df.length,0),0);
+  if(!R.spaces.length&&!R.common.length){modal(`<h3>沒有抓到缺失</h3><p class="sub" style="font-size:14px">這份檔案的格式可能還沒支援，請把檔案傳給 Claude 調整解析規則。</p><div class="row"><button class="btn" data-close style="flex:1">關閉</button></div>`);return}
+  const m=R.meta||{};
+  modal(`<h3>初驗報告解析結果</h3><div class="sub" style="margin-top:0">${esc([m.caseNo,m.name,m.unit,m.client].filter(Boolean).join('／'))}｜${esc(R.fmt||'')}｜${R.spaces.length} 個空間、${n} 項缺失${R.common.length?'、共同 '+R.common.length+' 條':''}</div>
+   <div class="impPrev">${R.common.length?'<b>共同：</b><br>'+R.common.map((c,i)=>(i+1)+'.'+esc(c)).join('<br>')+'<br><br>':''}${R.spaces.map(sp=>`<b>${esc(sp.name)}：</b>${esc(sp.items.map(i=>i.el+i.df.join('、')).join('，'))}`).join('<br>')}</div>
+   <div class="sub">匯入後會取代目前的各空間與共同清單；有抓錯的地方匯入後可以直接修改</div>
+   <div class="row" style="margin-top:10px"><button class="btn" data-close style="flex:1">取消</button><button class="btn pri" id="impGo" style="flex:1.4">匯入</button></div>`)}
+function impApply(){const R=impR;if(!R)return;
+  S.spaces=R.spaces.map(sp=>({name:sp.name,items:sp.items.map(i=>({el:i.el,df:i.df.slice(),fx:[]})),extra:''}));
+  S.reCom=R.common.map(t=>({t,fx:false}));const m=R.meta||{};
+  if(m.name&&!S.caseName)S.caseName=m.name;if(m.client&&!S.client)S.client=m.client;
+  S.reSrc={no:m.caseNo||'',n:S.spaces.length};openIdx=-1;impR=null;save();closeModal();renderAll();toast('已匯入，已改善的點一下劃掉')}
+function fxStats(){let all=0,done=0;S.spaces.forEach(sp=>sp.items.forEach(i=>{all+=i.df.length;done+=i.df.filter(d=>(i.fx||[]).includes(d)).length}));(S.reCom||[]).forEach(c=>{all++;if(c.fx)done++});return {all,done}}
+function renderImp(){if(S.mode!=='re')return;const st=$('impSt'),info=$('impInfo');const {all,done}=fxStats();
+  if(S.reSrc&&all){st.textContent=`已改善 ${done}／${all}`;st.parentElement.parentElement.classList.toggle('ok',done===all);info.textContent=`已匯入 ${S.reSrc.no||'初驗報告'}，點各空間的缺失可劃掉已改善的項目`}
+  else{st.textContent='';info.textContent='匯入後，各空間會列出初驗缺失；已改善的點一下劃掉，報告只輸出未改善的項目'}
+  $('reComList').innerHTML=(S.reCom||[]).length?`<div class="sub" style="margin-top:0">初驗共同缺失（點一下＝已改善）</div><div class="chips">${S.reCom.map((c,i)=>`<button class="fxD ${c.fx?'done':''}" data-rcom="${i}">${esc(c.t)}</button>`).join('')}</div>`:''}
+function fxClick(t,d){
+  if(t.id==='impPdf'){$('impFile').click();return true}
+  if(t.id==='impTxt'){modal(`<h3>貼上初驗文字報告</h3><textarea id="impTxtIn" rows="8" placeholder="貼上初驗簡易報告（N2611…/建案/客戶 開頭那份）"></textarea><div class="row" style="margin-top:10px"><button class="btn" data-close style="flex:1">取消</button><button class="btn pri" id="impTxtGo" style="flex:1.4">解析</button></div>`);setTimeout(()=>$('impTxtIn').focus(),50);return true}
+  if(t.id==='impTxtGo'){const v=$('impTxtIn').value;impShow(parseReportText(v));return true}
+  if(t.id==='impGo'){impApply();return true}
+  if(d.fx!==undefined){const [i,j,k]=d.fx.split('|').map(Number);const it=S.spaces[i]&&S.spaces[i].items[j];if(!it)return true;it.fx=it.fx||[];const v=it.df[k];const p=it.fx.indexOf(v);if(p>=0)it.fx.splice(p,1);else it.fx.push(v);save();renderSpaces();renderImp();return true}
+  if(d.fxall!==undefined){const [i,on]=d.fxall.split('|');const sp=S.spaces[+i];sp.items.forEach(it=>it.fx=on==='1'?it.df.slice():[]);save();renderSpaces();renderImp();return true}
+  if(d.rcom!==undefined){const c=S.reCom[+d.rcom];c.fx=!c.fx;save();renderImp();return true}
+  return false}
+document.addEventListener('change',async e=>{if(e.target.id!=='impFile')return;const f=e.target.files[0];e.target.value='';if(!f)return;
+  toast('讀取 PDF 中…');try{const pages=await pdfPages(f);impShow(parseReport(pages))}catch(err){modal(`<h3>讀取失敗</h3><p class="sub" style="font-size:14px">${esc(err&&err.message||String(err))}<br>請確認有網路（第一次需要下載 PDF 解析元件），或改用「貼上文字報告」。</p><div class="row"><button class="btn" data-close style="flex:1">關閉</button></div>`)}});
+
 /* ---------- toc & preview ---------- */
 function openToc(){
   const cards=[...document.querySelectorAll('.card[data-toc]')].filter(c=>!c.classList.contains('hide'));
@@ -827,7 +981,7 @@ function renderArea(){
 
 /* ---------- output ---------- */
 function spaceText(sp){
-  const parts=sp.items.filter(i=>i.el||i.df.length).map(i=>i.el+i.df.join('、'));
+  const parts=sp.items.map(i=>{const df=i.fx&&i.fx.length?i.df.filter(d=>!i.fx.includes(d)):i.df;if(i.fx&&i.fx.length&&!df.length)return '';return (i.el||df.length)?i.el+df.join('、'):''}).filter(Boolean);
   const ex=(sp.extra||'').trim().replace(/[。，,.]+$/,'');
   if(ex)parts.push(ex);
   return parts.join('，');
@@ -846,9 +1000,9 @@ function build(){
     const notes=S.notes.filter(n=>n.trim());if(S.reNote&&S.reNote.trim())notes.push(S.reNote.trim());
     if(notes.length===1){L.push('');L.push('備註：'+notes[0].trim())}
     else if(notes.length){L.push('');L.push('備註：');notes.forEach((n,i)=>L.push((i+1)+'.'+n.trim()))}
-    const rc=(S.reCommon||'').split('\n').map(x=>x.trim()).filter(Boolean);
+    const rc=(S.reCom||[]).filter(c=>!c.fx).map(c=>c.t).concat((S.reCommon||'').split('\n').map(x=>x.trim()).filter(Boolean));
     if(rc.length){L.push('');L.push('共同：');rc.forEach((c,i)=>L.push((i+1)+'.'+c))}
-    const sps=S.spaces.filter(sp=>sp.name||spaceText(sp));
+    const sps=S.spaces.filter(sp=>spaceText(sp));
     if(sps.length){L.push('');L.push('各空間：');sps.forEach(sp=>{L.push('');L.push(sp.name+'：'+spaceText(sp))})}
   }else{
     const notes=S.notes.filter(n=>n.trim());
@@ -879,7 +1033,7 @@ function renderMode(){
   document.querySelectorAll('.reOnly').forEach(e=>e.classList.toggle('hide',S.mode!=='re'));
   document.querySelectorAll('.ivOnly').forEach(e=>e.classList.toggle('hide',S.mode!=='iv'));
   document.querySelectorAll('.notIv').forEach(e=>e.classList.toggle('hide',S.mode==='iv'));
-  renderIv();
+  renderIv();renderImp();
 }
 function renderHead(){
   ['caseNo','caseName','client','start','end','reCommon'].forEach(k=>$(k).value=S[k]||'');
@@ -911,8 +1065,10 @@ function renderSpaces(){
         <div class="subrow"><span class="sub">空間</span>${editBtns('room')}</div><div class="chips">${qc('room',ROOMS_H,'room',true)}${addBtn('room')}</div>
         <div class="sub">樓梯</div><div class="chips">${chipRow(STAIRS,'stair')}</div>`
         :`<div class="subrow"><span class="sub">空間快選</span>${editBtns('sp')}</div><div class="chips">${qc('sp',SPACE_B,'spset',true)}${addBtn('sp')}</div>`}
-        <div class="sub">已記錄（點一下可修改）</div>
-        <div class="items">${sp.items.map((it,j)=>`<div class="item"><span data-selitem="${j}">${esc(it.el)}${esc(it.df.join('、'))}</span><button class="x" data-delitem="${j}">×</button></div>`).join('')||'<span class="sub">點下方物件，會跳出缺失選單</span>'}</div>
+        ${S.mode==='re'&&sp.items.some(it=>it.fx)?`<div class="subrow"><span class="sub">初驗缺失（點缺失＝已改善，點物件可編輯）</span><span class="eb"><button class="btn sm" data-fxall="${i}|1">全部已改善</button><button class="btn sm" data-fxall="${i}|0">全部恢復</button></span></div>
+        ${sp.items.map((it,j)=>`<div class="fxRow"><span class="fxEl" data-selitem="${j}">${esc(it.el||'（其他）')}</span>${it.df.map((d2,k)=>`<button class="fxD ${(it.fx||[]).includes(d2)?'done':''}" data-fx="${i}|${j}|${k}">${esc(d2)}</button>`).join('')}</div>`).join('')}`:''}
+        <div class="sub">${S.mode==='re'&&sp.items.some(it=>it.fx)?'複驗新增／修改':'已記錄（點一下可修改）'}</div>
+        <div class="items">${sp.items.map((it,j)=>S.mode==='re'&&it.fx?'':`<div class="item"><span data-selitem="${j}">${esc(it.el)}${esc(it.df.join('、'))}</span><button class="x" data-delitem="${j}">×</button></div>`).join('')||'<span class="sub">點下方物件，會跳出缺失選單</span>'}</div>
         <div class="subrow"><span class="sub">物件</span>${editBtns('el')}</div>
         ${ELG.map(g=>{const c=qc('el',elOrd(g[0],g[1]),'el',false);return c?`<div class="grp"><span class="gl">${g[0]}</span>${c}</div>`:''}).join('')}<div class="grp"><span class="gl">自訂</span>${editK==='el'?custom.el.map(v=>`<button class="chip edit" data-hidex="el|1|${esc(v)}">${esc(v)} ×</button>`).join(''):chipRow(custom.el,'el')}${addBtn('el')}</div>
         <div class="sub">其他（直接打字，會接在最後）</div>
@@ -923,10 +1079,11 @@ function renderSpaces(){
         </div>
       </div>`;
     }
-    return `<div class="space ${open?'open':''}" id="sp${i}"><div class="hd" data-toggle="${i}"><span class="drag" aria-label="拖曳排序">≡</span><span class="num">${n}</span><span class="nm">${esc(sp.name||'（未命名）')}<span class="sm-txt">${esc(summary)}</span></span><span>${open?'▲':'▼'}</span></div>${bd}</div>`;
+    let fxc='',allf=false;if(S.mode==='re'&&sp.items.some(it=>it.fx)){const a=sp.items.reduce((x,it)=>x+it.df.length,0),dn=sp.items.reduce((x,it)=>x+it.df.filter(z=>(it.fx||[]).includes(z)).length,0);fxc=`<span class="fxCnt ${a&&dn===a?'ok':''}">${a&&dn===a?'✓ 全部改善':'未改善 '+(a-dn)+'／'+a}</span>`;allf=a&&dn===a}
+    return `<div class="space ${open?'open':''} ${allf?'allfx':''}" id="sp${i}"><div class="hd" data-toggle="${i}"><span class="drag" aria-label="拖曳排序">≡</span><span class="num">${n}</span><span class="nm">${esc(sp.name||'（未命名）')}${fxc}<span class="sm-txt">${esc(summary)}</span></span><span>${open?'▲':'▼'}</span></div>${bd}</div>`;
   }).join('')||'<div class="sub">還沒有空間，按「＋ 新增空間」開始</div>';
 }
-function renderAll(){renderChk();renderArea();renderMode();renderHead();renderNotes();renderCommon();renderSpaces();renderOut()}
+function renderAll(){renderImp&&renderImp();renderChk();renderArea();renderMode();renderHead();renderNotes();renderCommon();renderSpaces();renderOut()}
 
 /* ---------- actions ---------- */
 function cur(){return S.spaces[openIdx]}
@@ -943,6 +1100,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button,a,[data-toggle],[data-selitem],[data-ivedit]');if(!t)return;if(t.tagName==='A')e.preventDefault();
   const d=t.dataset;
   if(d.m){if(d.m==='re'&&S.mode!=='re')S._wasHouse=(S.mode==='house');S.mode=d.m;save();renderMode();renderSpaces();return}
+  if(fxClick(t,d))return;
   if(panelClick(t,d,e))return;
   if(ivClick(t,d))return;
   if(d.editk){editK=editK===d.editk?null:d.editk;rerenderLists();return}
@@ -1003,7 +1161,7 @@ document.addEventListener('click',e=>{
   if(d.confirmnew!==undefined){saveHist();S=blank(S.mode==='re'?'building':S.mode);S.chk={paper:false,cv:'',cvRes:'',auto:''};S.caseNo=todayPrefix();openIdx=-1;selItem=-1;save();closeModal();renderAll();window.scrollTo(0,0);return}
   if(t.id==='histBtn'){const h=store.get(LS_HIST,[]);modal(`<h3>案場紀錄</h3>${h.map((x,i)=>`<div class="hist"><div>${esc(x.caseNo||'')} ${esc(x.caseName||'')} ${esc(x.client||'')}<br><small>${{building:'初驗大樓',house:'初驗透天',re:'複驗',iv:'內驗'}[x.mode]}・${new Date(x.ts).toLocaleString('zh-TW',{hour12:false})}</small></div><span><button class="btn sm" data-load="${i}">開啟</button> <button class="btn sm" data-tore="${i}">轉複驗</button></span></div>`).join('')||'<p class="sub">尚無紀錄</p>'}<div class="row" style="margin-top:10px"><button class="btn" data-close>關閉</button></div>`);return}
   if(d.load!==undefined){const h=store.get(LS_HIST,[]);S=JSON.parse(JSON.stringify(h[+d.load]));openIdx=-1;selItem=-1;store.set(LS_CUR,S);closeModal();renderAll();toast('已開啟');return}
-  if(d.tore!==undefined){const h=store.get(LS_HIST,[]);const src=h[+d.tore];const x=JSON.parse(JSON.stringify(src));S=Object.assign(blank('re'),{caseNo:x.caseNo,caseName:x.caseName,client:x.client,pay:x.pay,_wasHouse:x.mode==='house',spaces:x.spaces.map(sp=>({name:sp.name,items:[],extra:''}))});openIdx=-1;selItem=-1;save();closeModal();renderAll();toast('已帶入空間清單，缺失清空');return}
+  if(d.tore!==undefined){const h=store.get(LS_HIST,[]);const src=h[+d.tore];const x=JSON.parse(JSON.stringify(src));S=Object.assign(blank('re'),{caseNo:x.caseNo,caseName:x.caseName,client:x.client,pay:x.pay,_wasHouse:x.mode==='house',spaces:x.spaces.map(sp=>({name:sp.name,items:(sp.items||[]).filter(i=>i.df&&i.df.length).map(i=>({el:i.el,df:i.df.slice(),fx:[]})),extra:''})).filter(sp=>sp.items.length),reCom:(x.common||[]).filter(c=>c.on&&c.t.trim()).map(c=>({t:c.t.trim(),fx:false})),reSrc:{no:x.caseNo||'',n:x.spaces.length}});openIdx=-1;selItem=-1;save();closeModal();renderAll();toast('已帶入初驗缺失，已改善的點一下劃掉');return}
   if(t.id==='copyBtn'||t.id==='copy2'){chkGuard(copy);return}
   if(t.id==='areaCopy'){copy(areaText());return}
   if(t.id==='areaFill'){const have=new Set(parseArea(S.area).flat().map(r=>r.name));const add=S.spaces.map(x=>x.name).filter(n=>n&&!have.has(n));if(!add.length){toast('沒有新的空間名');return}S.area=((S.area||'').replace(/\s+$/,'')+(S.area&&S.area.trim()?'\n':'')+add.map(n=>n+'：').join('\n'));save();renderArea();$('area').focus();return}
