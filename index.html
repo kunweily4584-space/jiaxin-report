@@ -281,8 +281,8 @@ body.dragmode .space:not(.dragging){transition:transform .15s}
     <div class="row notRe"><label>結束</label><input type="text" id="end" inputmode="numeric" placeholder="1645"><button class="btn sm" data-now="end">現在</button></div>
   </div>
 
-  <div class="card chkOnly chkCard" id="sec-chk" data-toc="客戶資料核對">
-    <h2><span class="t">客戶資料核對</span><span class="chkSt" id="chkSt"></span></h2>
+  <div class="card chkOnly chkCard" id="sec-chk" data-toc="驗屋前確認">
+    <h2><span class="t">驗屋前確認</span><span class="chkSt" id="chkSt"></span></h2>
     <label class="chkRow"><input type="checkbox" class="chk" id="chkPaper"><span>客戶紙本資料已核對</span></label>
     <div class="sub">客變</div>
     <div class="pay" id="cvSeg"><button class="chip" data-cv="none">無客變</button><button class="chip" data-cv="yes">有客變</button></div>
@@ -291,6 +291,14 @@ body.dragmode .space:not(.dragging){transition:transform .15s}
       <button class="cvOpt" data-cvres="ok"><b>客變核對項目無誤</b><small>與客變內容完全相符</small></button>
       <button class="cvOpt" data-cvres="done"><b>核對客變完成</b><small>已幫客人核對，但與客變有出入</small></button>
     </div>
+    <div class="sub">是否臨時水電</div>
+    <div class="pay"><button class="chip" data-chk="temp:n">正式水電</button><button class="chip" data-chk="temp:y">臨時水電</button></div>
+    <div class="sub">對外窗風雨測試</div>
+    <div class="pay"><button class="chip" data-chk="wind:ok">可測試</button><button class="chip" data-chk="wind:no">無法測試</button></div>
+    <div class="sub">戶外積水（陽台、露台）</div>
+    <div class="pay"><button class="chip" data-chk="out:ok">可積水</button><button class="chip" data-chk="out:no">無法積水</button></div>
+    <div class="sub">浴室積水</div>
+    <div class="pay"><button class="chip" data-chk="bath:ok">可積水</button><button class="chip" data-chk="bath:no">無法積水</button></div>
   </div>
 
   <div class="card notesCard" id="sec-notes" data-toc="備註">
@@ -387,9 +395,9 @@ body.dragmode .space:not(.dragging){transition:transform .15s}
  LAW_ERA=各依據適用起始日，改日期請看這裡 */
 const LAW_CHECKED='2026/12/26';
 const LAW_CATS={"g": "通用應答", "w": "門窗欄杆", "i": "五寶檢測", "e": "電與弱電", "s": "尺寸", "t": "磁磚漆面", "l": "水平垂直", "d": "給排水", "k": "滲漏水", "v": "廚房瓦斯通風", "f": "防火區劃"};
-const LAW_EL={"欄杆": [12, 13], "扶手": [15, 38], "窗": [14, 16, 18, 19, 45], "落地窗": [16, 18, 19, 45], "窗框": [45, 16], "門": [16, 45], "大門": [16, 45], "三合一門": [16, 45], "門框": [45, 16], "門扇": [16, 45], "門板": [16, 45], "門檻": [16], "淋浴拉門": [16, 18], "軌道": [16], "門擋": [16], "地磚": [40, 41, 46, 49], "壁磚": [40, 41], "二丁掛": [40], "地排": [49, 50, 51], "牆面": [43, 42, 44, 59], "油漆": [42, 43], "天花板": [37, 67, 68], "踢腳板": [16], "管邊": [53, 67], "管線": [53, 67], "管道間": [67, 68], "防火填塞": [67, 68], "浴櫃": [47, 53], "水龍頭": [52], "馬桶": [54, 47], "面盆": [47, 53], "浴缸": [47], "儲水彎": [51], "濕區": [49, 51], "止水": [49], "櫥櫃": [47], "流理台櫃": [47], "中島櫃": [47], "電器櫃": [47], "抽油煙機": [62, 64], "水槽": [28, 53], "IH爐": [27], "電箱": [32, 69, 26, 27, 33], "資訊座": [35], "弱電箱": [35], "插座": [28, 69, 29, 30, 31], "排風蓋": [63, 64], "冷排飾蓋": [61]};
+const LAW_EL={"欄杆": [12, 13], "扶手": [15, 38], "窗": [14, 16, 18, 19, 45], "落地窗": [16, 18, 19, 45], "窗框": [45, 16], "門": [16, 45], "大門": [16, 45], "三合一門": [16, 45], "門框": [45, 16], "門扇": [16, 45], "門板": [16, 45], "門檻": [16], "淋浴拉門": [16, 18], "軌道": [16], "門擋": [16], "地磚": [40, 41, 46, 49], "壁磚": [40, 41], "二丁掛": [40], "地排": [49, 50, 51], "牆面": [43, 42, 44, 59], "油漆": [42, 43], "天花板": [37, 67, 68], "踢腳板": [16], "管邊": [53, 67], "管線": [53, 67], "管道間": [67, 68], "防火填塞": [67, 68], "浴櫃": [47, 53], "水龍頭": [52], "馬桶": [54, 47], "面盆": [47, 53], "浴缸": [47, 70], "儲水彎": [51], "濕區": [49, 51, 70], "止水": [49], "櫥櫃": [47], "流理台櫃": [47], "中島櫃": [47], "電器櫃": [47], "抽油煙機": [62, 64], "水槽": [28, 53], "IH爐": [27], "電箱": [32, 69, 26, 27, 33], "資訊座": [35], "弱電箱": [35], "插座": [28, 69, 70, 30, 29, 31], "排風蓋": [63, 64], "冷排飾蓋": [61]};
 const LAW_URL={"民法": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=B0000001", "建築法": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070109", "營造業法": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070110", "用戶用電設備裝置規則": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=J0030018", "預售屋買賣定型化契約應記載及不得記載事項": "https://cpc.ey.gov.tw/File/3B7B11340EF26C6E?A=C", "建築技術規則建築設計施工編": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070115", "室內空氣品質標準": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=O0130005", "環境部公告場所類別": "https://iaq.moenv.gov.tw/indoorair/strategy.aspx", "限制時變電場、磁場及電磁場曝露指引": "https://oaout.moenv.gov.tw/law/LawContent.aspx?id=GL004917", "放射性污染建築物事件防範及處理辦法": "https://erss.nusc.gov.tw/law/LawContent.aspx?id=FL011951", "核安會輻射屋查詢": "https://www.nusc.gov.tw/%E8%BC%BB%E5%B0%84%E9%98%B2%E8%AD%B7/%E8%BC%BB%E9%98%B2%E6%9F%A5%E8%A9%A2%E6%9C%8D%E5%8B%99/%E8%BC%BB%E5%B0%84%E5%B1%8B%E6%9F%A5%E8%A9%A2--4_32_2620.html", "電線標示項目範例（CNS 679）": "https://www.bsmi.gov.tw/wSite/public/Attachment/f1709012076794.pdf", "公共工程施工規範 16120（電線及電纜）": "https://www.nlma.gov.tw/uploads/files/e99eebc16b5d360311c3318e1caa3f25.pdf", "電業供電電壓及頻率標準": "https://law.moea.gov.tw/LawContent.aspx?id=FL011044", "建築物屋內外電信設備設置技術規範": "https://gazette2.nat.gov.tw/EG_FileManager/eguploadpub/eg027032/ch06/type1/gov53/num16/images/AA.pdf", "公共工程施工規範 09310（磁磚）": "https://www.nlma.gov.tw/filesys/file/chinese/dept/bw2/09310.pdf", "結構混凝土施工規範": "https://www.nlma.gov.tw/uploads/files/6c02dc0adf3728f94547388a74a9b791.pdf", "公共工程施工規範 09260（輕隔間）": "https://www.nlma.gov.tw/uploads/files/c2fe92a550a75de72770ffd4ab23c66c.pdf", "桃園市鋁窗工程抽查標準": "https://ws.tycg.gov.tw/001/Upload/69/relfile/9946/1052/efcd9596-4ff6-4e9a-9b3b-c1365df63713.pdf", "建築物給水排水設備設計技術規範": "https://www.nlma.gov.tw/filesys/file/EMMA/v1120104-1.pdf", "建築技術規則建築設備編": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070117", "各類場所消防安全設備設置標準": "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0120029"};
-const LAW_ERA={"公共工程施工規範 09260（輕隔間）|3.3.2": {"b": "ref"}, "公共工程施工規範 09310（磁磚）|3.2.10": {"b": "ref"}, "公共工程施工規範 09310（磁磚）|3.2.14": {"b": "ref"}, "公共工程施工規範 09310（磁磚）|3.5.2": {"b": "ref"}, "公共工程施工規範 16120（電線及電纜）|標示": {"b": "ref"}, "各類場所消防安全設備設置標準|第141條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [930501, "ok", ""]]}, "各類場所消防安全設備設置標準|第21條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [930501, "ok", ""]]}, "室內空氣品質標準|第2條": {"b": "any"}, "建築技術規則建築設備編|第102條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [850626, "ok", ""]]}, "建築技術規則建築設備編|第29條": {"b": "build", "s": [[0, "no", "陽台雜排水管路 100/7/1 才要求"], [1000701, "ok", ""]]}, "建築技術規則建築設備編|第79條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [1020101, "ok", ""]]}, "建築技術規則建築設備編|第92條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [1100119, "ok", ""]]}, "建築技術規則建築設計施工編|第298、321條": {"b": "build", "s": [[0, "chk", "101/7/1 以前的門檻未核對"], [1010701, "diff", "當時室內綠建材下限是 45%，不是 60%"], [1100101, "ok", ""]]}, "建築技術規則建築設計施工編|第32條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [630215, "ok", ""]]}, "建築技術規則建築設計施工編|第33條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [980105, "ok", ""]]}, "建築技術規則建築設計施工編|第36條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [640805, "ok", ""]]}, "建築技術規則建築設計施工編|第38條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [960702, "ok", ""]]}, "建築技術規則建築設計施工編|第43條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [1081104, "ok", ""]]}, "建築技術規則建築設計施工編|第45條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [960524, "ok", ""]]}, "建築技術規則建築設計施工編|第46-4條": {"b": "build", "s": [[0, "no", "本條 105/7/1 才施行；當時分戶牆隔音依舊第46條，須另查"], [1050701, "chk", "本條 109/1/1 修正過，當時數值可能不同"], [1090101, "ok", ""]]}, "建築技術規則建築設計施工編|第46-6條": {"b": "build", "s": [[0, "no", "本條 110/1/1 才施行"], [1100101, "ok", ""]]}, "建築技術規則建築設計施工編|第62條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [1080701, "ok", ""]]}, "建築技術規則建築設計施工編|第79-2條": {"b": "build", "s": [[0, "chk", "103/7/1 以前的版本未核對"], [1030701, "ok", ""]]}, "建築技術規則建築設計施工編|第85條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [930101, "ok", ""]]}, "建築技術規則建築設計施工編|第86條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [930101, "ok", ""]]}, "建築法|第39條": {"b": "any"}, "建築法|第70條": {"b": "any"}, "建築物屋內外電信設備設置技術規範|4.2.4": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [1100222, "ok", ""]]}, "建築物屋內外電信設備設置技術規範|4.4.4": {"b": "build", "s": [[0, "chk", "105/8/5 以前的版本未核對"], [1050805, "diff", "舊版只要求客廳另設電視出線匣，臥室不要求"], [1100222, "ok", ""]]}, "建築物給水排水設備設計技術規範|3.2.2、3.2.5": {"b": "unk"}, "建築物給水排水設備設計技術規範|3.4.4、3.4.6": {"b": "build", "s": [[0, "no", "本規範 103/1/1 才施行"], [1030101, "chk", "這裡引的是 112 年版，請核對當時版本"], [1120101, "ok", ""]]}, "建築物給水排水設備設計技術規範|4.1.3": {"b": "unk"}, "建築物給水排水設備設計技術規範|4.1.3、4.4.4": {"b": "unk"}, "建築物給水排水設備設計技術規範|4.2.3": {"b": "build", "s": [[0, "no", "本規範 103/1/1 才施行"], [1030101, "chk", "這裡引的是 112 年版，請核對當時版本"], [1120101, "ok", ""]]}, "放射性污染建築物事件防範及處理辦法|污染建築物分級": {"b": "any"}, "放射性污染建築物事件防範及處理辦法|第4條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [920326, "ok", ""]]}, "核安會輻射屋查詢|輻射屋查詢": {"b": "ref"}, "桃園市鋁窗工程抽查標準|許可差": {"b": "ref"}, "民法|第354條": {"b": "any"}, "民法|第356條": {"b": "any"}, "民法|第365條": {"b": "any"}, "民法|第492條": {"b": "any"}, "營造業法|第26條": {"b": "any"}, "環境部公告場所類別|公告場所": {"b": "ref"}, "用戶用電設備裝置規則|第1013條（114.5.9版）": {"b": "any"}, "用戶用電設備裝置規則|第10條／舊第19條": {"b": "elec", "s": [[0, "chk", "111/3/17 以前的版本未核對"], [1110317, "same", ""], [1140509, "ok", ""]]}, "用戶用電設備裝置規則|第128條／舊第101-18條": {"b": "elec", "s": [[0, "chk", "111/3/17 以前的版本未核對"], [1110317, "same", "舊版寫「清楚明顯」，沒有「耐久」二字"], [1140509, "ok", ""]]}, "用戶用電設備裝置規則|第19條／舊第12條": {"b": "elec", "s": [[0, "chk", "111/3/17 以前的版本未核對"], [1110317, "same", ""], [1140509, "ok", ""]]}, "用戶用電設備裝置規則|第24條／舊第15條": {"b": "elec", "s": [[0, "chk", "111/3/17 以前的版本未核對"], [1110317, "same", ""], [1140509, "ok", ""]]}, "用戶用電設備裝置規則|第27、94條／舊第70、27條": {"b": "elec", "s": [[0, "chk", "111/3/17 以前的版本未核對"], [1110317, "same", ""], [1140509, "ok", ""]]}, "用戶用電設備裝置規則|第31條、第373條／舊第99-3條": {"b": "elec", "s": [[0, "chk", "111/3/17 以前的版本未核對"], [1110317, "diff", "舊版只明文要求接地型和接地連接；火線、中性線接反先不引條號"], [1140509, "ok", ""]]}, "用戶用電設備裝置規則|第375、610條／舊第99-5、340條": {"b": "elec", "s": [[0, "chk", "111/3/17 以前的版本未核對"], [1110317, "same", "舊第340條只寫遠離浴盆；淋浴間看舊第99-5條"], [1140509, "ok", "第610條 115/5/9 才施行"]]}, "用戶用電設備裝置規則|第45條／舊第29-18條": {"b": "elec", "s": [[0, "chk", "111/3/17 以前的版本未核對"], [1110317, "diff", "舊第29-18條只要求廚房有 20A 小型用電器具分路，沒有「專用」二字"], [1140509, "ok", ""]]}, "用戶用電設備裝置規則|第5條／舊第6條": {"b": "elec", "s": [[0, "chk", "111/3/17 以前的版本未核對"], [1110317, "same", ""], [1140509, "ok", ""]]}, "用戶用電設備裝置規則|第7條／舊第9條": {"b": "elec", "s": [[0, "chk", "111/3/17 以前的版本未核對"], [1110317, "same", ""], [1140509, "ok", ""]]}, "用戶用電設備裝置規則|第87條／舊第59條": {"b": "elec", "s": [[0, "chk", "111/3/17 以前的版本未核對"], [1110317, "same", "舊版沒有「插座或熱水器自帶就免設」的例外"], [1140509, "ok", ""]]}, "結構混凝土施工規範|表11.2.1": {"b": "ref"}, "結構混凝土施工規範|表4.3.1": {"b": "ref"}, "限制時變電場、磁場及電磁場曝露指引|參考位準值": {"b": "ref"}, "電業供電電壓及頻率標準|第4條": {"b": "any"}, "電線標示項目範例（CNS 679）|CNS 679": {"b": "ref"}, "預售屋買賣定型化契約應記載及不得記載事項|第11點": {"b": "sale", "s": [[0, "chk", "最近一次修正前簽的約，以合約條文為準"], [1100101, "ok", ""]]}, "預售屋買賣定型化契約應記載及不得記載事項|第13點": {"b": "sale", "s": [[0, "chk", "最近一次修正前簽的約，以合約條文為準"], [1100101, "ok", ""]]}, "預售屋買賣定型化契約應記載及不得記載事項|第17點": {"b": "sale", "s": [[0, "chk", "最近一次修正前簽的約，以合約條文為準"], [1100101, "ok", ""]]}, "預售屋買賣定型化契約應記載及不得記載事項|第6點": {"b": "sale", "s": [[0, "chk", "最近一次修正前簽的約，以合約條文為準"], [1100101, "ok", ""]]}};
+const LAW_ERA={"公共工程施工規範 09260（輕隔間）|3.3.2": {"b": "ref"}, "公共工程施工規範 09310（磁磚）|3.2.10": {"b": "ref"}, "公共工程施工規範 09310（磁磚）|3.2.14": {"b": "ref"}, "公共工程施工規範 09310（磁磚）|3.5.2": {"b": "ref"}, "公共工程施工規範 16120（電線及電纜）|標示": {"b": "ref"}, "各類場所消防安全設備設置標準|第141條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [930501, "ok", ""]]}, "各類場所消防安全設備設置標準|第21條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [930501, "ok", ""]]}, "室內空氣品質標準|第2條": {"b": "any"}, "建築技術規則建築設備編|第102條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [850626, "ok", ""]]}, "建築技術規則建築設備編|第29條": {"b": "build", "s": [[0, "no", "陽台雜排水管路 100/7/1 才要求"], [1000701, "ok", ""]]}, "建築技術規則建築設備編|第79條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [1020101, "ok", ""]]}, "建築技術規則建築設備編|第92條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [1100119, "ok", ""]]}, "建築技術規則建築設計施工編|第298、321條": {"b": "build", "s": [[0, "chk", "101/7/1 以前的門檻未核對"], [1010701, "diff", "當時室內綠建材下限是 45%，不是 60%"], [1100101, "ok", ""]]}, "建築技術規則建築設計施工編|第32條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [630215, "ok", ""]]}, "建築技術規則建築設計施工編|第33條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [980105, "ok", ""]]}, "建築技術規則建築設計施工編|第36條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [640805, "ok", ""]]}, "建築技術規則建築設計施工編|第38條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [960702, "ok", ""]]}, "建築技術規則建築設計施工編|第43條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [1081104, "ok", ""]]}, "建築技術規則建築設計施工編|第45條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [960524, "ok", ""]]}, "建築技術規則建築設計施工編|第46-4條": {"b": "build", "s": [[0, "no", "本條 105/7/1 才施行；當時分戶牆隔音依舊第46條，須另查"], [1050701, "chk", "本條 109/1/1 修正過，當時數值可能不同"], [1090101, "ok", ""]]}, "建築技術規則建築設計施工編|第46-6條": {"b": "build", "s": [[0, "no", "本條 110/1/1 才施行"], [1100101, "ok", ""]]}, "建築技術規則建築設計施工編|第62條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [1080701, "ok", ""]]}, "建築技術規則建築設計施工編|第79-2條": {"b": "build", "s": [[0, "chk", "103/7/1 以前的版本未核對"], [1030701, "ok", ""]]}, "建築技術規則建築設計施工編|第85條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [930101, "ok", ""]]}, "建築技術規則建築設計施工編|第86條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [930101, "ok", ""]]}, "建築法|第39條": {"b": "any"}, "建築法|第70條": {"b": "any"}, "建築物屋內外電信設備設置技術規範|4.2.4": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [1100222, "ok", ""]]}, "建築物屋內外電信設備設置技術規範|4.4.4": {"b": "build", "s": [[0, "chk", "105/8/5 以前的版本未核對"], [1050805, "diff", "舊版只要求客廳另設電視出線匣，臥室不要求"], [1100222, "ok", ""]]}, "建築物給水排水設備設計技術規範|3.2.2、3.2.5": {"b": "unk"}, "建築物給水排水設備設計技術規範|3.4.4、3.4.6": {"b": "build", "s": [[0, "no", "本規範 103/1/1 才施行"], [1030101, "chk", "這裡引的是 112 年版，請核對當時版本"], [1120101, "ok", ""]]}, "建築物給水排水設備設計技術規範|4.1.3": {"b": "unk"}, "建築物給水排水設備設計技術規範|4.1.3、4.4.4": {"b": "unk"}, "建築物給水排水設備設計技術規範|4.2.3": {"b": "build", "s": [[0, "no", "本規範 103/1/1 才施行"], [1030101, "chk", "這裡引的是 112 年版，請核對當時版本"], [1120101, "ok", ""]]}, "放射性污染建築物事件防範及處理辦法|污染建築物分級": {"b": "any"}, "放射性污染建築物事件防範及處理辦法|第4條": {"b": "build", "s": [[0, "chk", "這天以前的版本未核對"], [920326, "ok", ""]]}, "核安會輻射屋查詢|輻射屋查詢": {"b": "ref"}, "桃園市鋁窗工程抽查標準|許可差": {"b": "ref"}, "民法|第354條": {"b": "any"}, "民法|第356條": {"b": "any"}, "民法|第365條": {"b": "any"}, "民法|第492條": {"b": "any"}, "營造業法|第26條": {"b": "any"}, "環境部公告場所類別|公告場所": {"b": "ref"}, "用戶用電設備裝置規則|第1013條（114.5.9版）": {"b": "any"}, "用戶用電設備裝置規則|第10條／舊第19條": {"b": "elec", "s": [[0, "chk", "111/3/17 以前的版本未核對"], [1110317, "same", ""], [1140509, "ok", ""]]}, "用戶用電設備裝置規則|第128條／舊第101-18條": {"b": "elec", "s": [[0, "chk", "111/3/17 以前的版本未核對"], [1110317, "same", "舊版寫「清楚明顯」，沒有「耐久」二字"], [1140509, "ok", ""]]}, "用戶用電設備裝置規則|第19條／舊第12條": {"b": "elec", "s": [[0, "chk", "111/3/17 以前的版本未核對"], [1110317, "same", ""], [1140509, "ok", ""]]}, "用戶用電設備裝置規則|第24條／舊第15條": {"b": "elec", "s": [[0, "chk", "111/3/17 以前的版本未核對"], [1110317, "same", ""], [1140509, "ok", ""]]}, "用戶用電設備裝置規則|第27、94條／舊第70、27條": {"b": "elec", "s": [[0, "chk", "111/3/17 以前的版本未核對"], [1110317, "same", ""], [1140509, "ok", ""]]}, "用戶用電設備裝置規則|第31條、第373條／舊第99-3條": {"b": "elec", "s": [[0, "chk", "111/3/17 以前的版本未核對"], [1110317, "diff", "舊版只明文要求接地型和接地連接；火線、中性線接反先不引條號"], [1140509, "ok", ""]]}, "用戶用電設備裝置規則|第375條／舊第99-5條": {"b": "elec", "s": [[0, "no", "舊第99-5條 111/3/17 才施行"], [1110317, "same", "114/5/9 以前條號是第99-5條，內容相同"], [1140509, "ok", ""]]}, "用戶用電設備裝置規則|第45條／舊第29-18條": {"b": "elec", "s": [[0, "chk", "111/3/17 以前的版本未核對"], [1110317, "diff", "舊第29-18條只要求廚房有 20A 小型用電器具分路，沒有「專用」二字"], [1140509, "ok", ""]]}, "用戶用電設備裝置規則|第5條／舊第6條": {"b": "elec", "s": [[0, "chk", "111/3/17 以前的版本未核對"], [1110317, "same", ""], [1140509, "ok", ""]]}, "用戶用電設備裝置規則|第610條／舊第340條": {"b": "elec", "s": [[0, "same", "舊第340條只寫遠離浴盆（浴缸）"], [1150509, "ok", ""]]}, "用戶用電設備裝置規則|第7條／舊第9條": {"b": "elec", "s": [[0, "chk", "111/3/17 以前的版本未核對"], [1110317, "same", ""], [1140509, "ok", ""]]}, "用戶用電設備裝置規則|第87條／舊第59條": {"b": "elec", "s": [[0, "chk", "111/3/17 以前的版本未核對"], [1110317, "same", "舊版沒有「插座或熱水器自帶就免設」的例外"], [1140509, "ok", ""]]}, "結構混凝土施工規範|表11.2.1": {"b": "ref"}, "結構混凝土施工規範|表4.3.1": {"b": "ref"}, "限制時變電場、磁場及電磁場曝露指引|參考位準值": {"b": "ref"}, "電業供電電壓及頻率標準|第4條": {"b": "any"}, "電線標示項目範例（CNS 679）|CNS 679": {"b": "ref"}, "預售屋買賣定型化契約應記載及不得記載事項|第11點": {"b": "sale", "s": [[0, "chk", "最近一次修正前簽的約，以合約條文為準"], [1100101, "ok", ""]]}, "預售屋買賣定型化契約應記載及不得記載事項|第13點": {"b": "sale", "s": [[0, "chk", "最近一次修正前簽的約，以合約條文為準"], [1100101, "ok", ""]]}, "預售屋買賣定型化契約應記載及不得記載事項|第17點": {"b": "sale", "s": [[0, "chk", "最近一次修正前簽的約，以合約條文為準"], [1100101, "ok", ""]]}, "預售屋買賣定型化契約應記載及不得記載事項|第6點": {"b": "sale", "s": [[0, "chk", "最近一次修正前簽的約，以合約條文為準"], [1100101, "ok", ""]]}};
 const LAW_SRC={
  "公共工程施工規範 09310（磁磚）|3.2.10": [
   {
@@ -794,25 +802,18 @@ const LAW_SRC={
    "u": ""
   }
  ],
- "用戶用電設備裝置規則|第375、610條／舊第99-5、340條": [
+ "用戶用電設備裝置規則|第375條／舊第99-5條": [
   {
    "h": "現行 第375條",
    "t": "插座裝設於濕氣場所及潮濕場所者，依下列規定辦理：\n一、二百五十伏特以下之十五安培或二十安培非閉鎖型插座：\n（一）裝設於濕氣場所應以附可掀式蓋板、封閉箱體或其他可防止濕氣滲入之保護。\n（二）裝設於潮濕場所應以水密性蓋板或耐候性封閉箱體保護。\n二、插座不得裝設於浴缸或淋浴間之空間內部或其上方位置。\n三、地板插座應能容許地板清潔設備之操作而不致損害插座。\n四、插座裝設於嵌入建築物完成面，且位於濕氣場所或潮濕場所者，其封閉箱體應具耐候性，採用耐候性面板及組件組成，提供面板與完成面間之水密性連接。",
-   "u": "https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=J0030018&flno=375"
-  },
-  {
-   "h": "現行 第610條",
-   "t": "浴室內裝設插座者，應依第八十七條規定辦理，其裝設位置應遠離浴盆、浴缸或淋浴間等處，使人不可觸及該插座。\n浴室內裝設之照明燈具應能防水及防鏽，其控制開關之位置應遠離浴盆、浴缸或淋浴間等處，使人不可觸及該開關。",
-   "u": "https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=J0030018&flno=610"
+   "u": "https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=J0030018&flno=375",
+   "m": [
+    "二、"
+   ]
   },
   {
    "h": "舊版 第99-5條（110.3.17版）",
    "t": "插座裝設之場所及位置依下列規定辦理：\n一、非閉鎖型之二五○伏以下之一五安及二○安插座：\n（一）裝設於濕氣場所應以附可掀式蓋板、封閉箱體或其他可防止濕氣滲入之保護。\n（二）裝設於潮濕場所，應以水密性蓋板或耐候性封閉箱體保護。\n二、插座不得裝設於浴缸或淋浴間之空間內部或其上方位置。\n三、地板插座應能容許地板清潔設備之操作而不致損害插座。\n四、插座裝設於嵌入建築物完成面，且位於濕氣或潮濕場所者，其封閉箱體應具耐候性，使用耐候性面板及組件組成，提供面板與完成面間之水密性連接。",
-   "u": ""
-  },
-  {
-   "h": "舊版 第340條（110.3.17版）",
-   "t": "浴室內若裝設插座時，應按第五十九條之規定辦理，其位置應遠離浴盆，使人處於浴盆不能接觸該插座。",
    "u": ""
   }
  ],
@@ -841,6 +842,18 @@ const LAW_SRC={
   {
    "h": "舊版 第6條（110.3.17版）",
    "t": "本規則之用電設備應以國家標準（CNS）、國際電工技術委員會（International Electrotechnical Commission, IEC）標準或其他經各該目的事業主管機關認可之標準為準。\n前項用電設備經商品檢驗主管機關或各該目的事業主管機關規定須實施檢驗者，應取得證明文件，始得裝用。",
+   "u": ""
+  }
+ ],
+ "用戶用電設備裝置規則|第610條／舊第340條": [
+  {
+   "h": "現行 第610條",
+   "t": "浴室內裝設插座者，應依第八十七條規定辦理，其裝設位置應遠離浴盆、浴缸或淋浴間等處，使人不可觸及該插座。\n浴室內裝設之照明燈具應能防水及防鏽，其控制開關之位置應遠離浴盆、浴缸或淋浴間等處，使人不可觸及該開關。",
+   "u": "https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=J0030018&flno=610"
+  },
+  {
+   "h": "舊版 第340條（110.3.17版）",
+   "t": "浴室內若裝設插座時，應按第五十九條之規定辦理，其位置應遠離浴盆，使人處於浴盆不能接觸該插座。",
    "u": ""
   }
  ],
@@ -1132,7 +1145,8 @@ const LAW=[
 {id:30,c:"e",
  q:"浴室插座可以裝在哪裡？",
  a:"不能裝在浴缸或淋浴間的內部、上方，而且要裝在人在浴缸或淋浴間裡碰不到的位置。條文沒有寫明確距離。",
- law:[["用戶用電設備裝置規則", "第375、610條／舊第99-5、340條", "浴室插座位置"]],
+ law:[["用戶用電設備裝置規則", "第375條／舊第99-5條", "插座不得裝在浴缸或淋浴間的內部或上方"],
+      ["用戶用電設備裝置規則", "第610條／舊第340條", "浴室插座要遠離浴缸，使人在浴缸裡碰不到"]],
  F:"裝在浴缸或淋浴間內部、上方時",
  k:"淋浴 浴缸 距離"},
 {id:31,c:"e",
@@ -1419,6 +1433,13 @@ const LAW=[
  C:"迴路配置和單線圖、建材設備表不符時",
  n:"先問「專插」供給什麼：給檯面小家電插座專用，就已有一個專用分路；只供烤箱、IH 爐、洗碗機等固定設備，不算。已有一個專用分路時，另一路和陽台共用，條文沒有明文禁止，寫建議。現場關廚房斷路器，看陽台插座、冰箱插座有沒有一起斷電。建議寫法：「廚房與陽台插座共用迴路，陽台潮濕導致跳脫時，廚房插座會一併斷電。請建商提供單線圖確認迴路配置；冰箱如在同一迴路，建議改接。」",
  k:"廚房 陽台 迴路 分路 共用 專插 專用插座 跳脫 斷路器 漏電 冰箱 小戶型"},
+{id:70,c:"e",
+ q:"衛浴濕區（淋浴間）有插座，是 114 年後才有的規定嗎？",
+ a:"不是。插座不得裝在浴缸或淋浴間的內部或上方，台電送審 111/3/17 起的案子就適用；114/5/9 修正只是把條號從第99-5條改成第375條，內容相同。",
+ law:[["用戶用電設備裝置規則", "第375條／舊第99-5條", "插座不得裝在浴缸或淋浴間的內部或上方"]],
+ F:"台電送審在 111/3/17 以後，插座裝在浴缸或淋浴間的內部或上方時",
+ n:"先確認插座是不是在淋浴間或浴缸的內部、上方。洗手台旁、馬桶旁的插座不在這條禁止範圍（洗手台旁依規定本來就要有一個插座）。沒有淋浴門或隔屏、淋浴範圍不明確的，先不要直接開。台電送審在 111/3/17 以前的案子這條不適用：浴缸旁的改看舊第340條（人在浴缸裡是否碰得到），另外確認插座有沒有漏電保護。",
+ k:"淋浴間 濕區 浴缸 插座 114年 新規定 舊案 免治馬桶 乾濕分離 衛浴"},
 ];
 /* ================= 法規資料結束 ================= */
 const LS_CUR='insp_cur_v1', LS_HIST='insp_hist_v1', LS_CUSTOM='insp_custom_v1';
@@ -1475,7 +1496,7 @@ let openIdx=-1, selItem=-1;
 
 const HIST_MAX=100;
 function newId(){return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-function blank(mode){return{id:newId(),mode,caseNo:'',caseName:'',client:'',pay:'匯款',start:'',end:'',notes:[],common:JSON.parse(JSON.stringify(DEFAULT_COMMON)),reNote:'',spaces:[],iv:{imgId:null,marks:[]},unit:'',ts:Date.now()}}
+function blank(mode){return{id:newId(),mode,caseNo:'',caseName:'',client:'',pay:'',start:'',end:'',notes:[],common:JSON.parse(JSON.stringify(DEFAULT_COMMON)),reNote:'',spaces:[],iv:{imgId:null,marks:[]},unit:'',ts:Date.now()}}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1400)}
@@ -1740,7 +1761,7 @@ const rocFmt=n=>Math.floor(n/10000)+'/'+Math.floor(n/100)%100+'/'+n%100;
 const segAt=(s,n)=>s.reduce((r,x)=>n>=x[0]?x:r,s[0]);
 function lawEra(l){const e=LAW_ERA[l[0]+'|'+l[1]];if(!e)return{k:'unk'};if(!e.s)return{k:e.b};
   const [label,key]=ERA_T[e.b],since=rocFmt(e.s[e.s.length-1][0]),rg=rocRange((S.lawD||{})[key],e.b==='build'),o={label,since,b:e.b};
-  if(!rg)return{...o,k:'none'};
+  if(!rg){const m=e.b==='elec'&&e.s.find(v=>v[1]==='same');return{...o,k:'none',same:m?(m[0]?rocFmt(m[0]):''):undefined}}
   const a=segAt(e.s,rg[0]),b=segAt(e.s,rg[1]);
   if(a!==b){const fine=v=>v==='ok'||v==='same';
     return fine(a[1])&&fine(b[1])?{...o,k:'both'}:{...o,k:'chk',note:'填的日期範圍跨過修法日，請查確切日期'}}
@@ -1753,7 +1774,7 @@ function lawBadge(l){const r=lawEra(l),n=r.note?esc(r.note):'';
     same:['g','✅ 本案適用舊版（110.3.17版）條號，主要要求和現行相同'+(n?'；'+n:'')],
     both:['g','✅ 新舊版要求相同，條號依確切送審日'],
     diff:['r','⛔ 本案不能照現行條文開：'+n],no:['r','⛔ 本案不適用，不可開法規缺失：'+n],chk:['y','⚠️ 待確認，先不要開法規缺失：'+n],
-    none:['',`📅 ${r.label} ${r.since} 起適用現行條文`],any:['','不分新舊案'],ref:['','參考規範，不是法規，不受新舊案影響'],unk:['y','⚠️ 起始日待查']}[r.k];
+    none:['',r.same!==undefined?`📅 ${r.same?`同樣要求 ${r.same} 起就有`:'舊版條號就有同樣要求'}；${r.since} 起是現行條號`:`📅 ${r.label} ${r.since} 起適用現行條文`],any:['','不分新舊案'],ref:['','參考規範，不是法規，不受新舊案影響'],unk:['y','⚠️ 起始日待查']}[r.k];
   return `<div class="lawera ${m[0]}">${m[1]}</div>`}
 /* 出示／複製時：舊版案子只列舊版條號與舊版原文 */
 function lawView(l){const k=lawEra(l);
@@ -1947,6 +1968,7 @@ function ivTap(e){
   const inn=$('ivIn');if(!inn)return;if(e.target.closest('[data-pin]'))return;
   const r=inn.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(x<0||x>1||y<0||y>1)return;
   if(ivMoving>=0){const m=S.iv.marks[ivMoving];m.x=x;m.y=y;ivMoving=-1;save();renderIv();toast('已移動');return}
+  if(chkNeeded()&&!chkDone()&&!S.chk.asked&&!S.iv.marks.length){S.chk.asked=true;save();chkPrompt();return}
   S.iv.marks.push({cat:S.iv.lastCat||'土建',el:'',df:[],x,y});ivEditing=S.iv.marks.length-1;ivEditNew=true;ivCatManual=false;ivSheetMore=false;renderIv();openIvSheet();
 }
 function openIvSheet(){panelReset();renderIvSheet();$('ivSheet').classList.add('show')}
@@ -2020,7 +2042,7 @@ async function ivExport(){
     g.fillStyle='#555';g.font=`500 30px ${F}`;g.fillText(k,cx+16,hy+42);g.fillStyle='#111';g.font=`700 46px ${F}`;
     let tv=v;while(tv&&g.measureText(tv).width>cw-32)tv=tv.slice(0,-1);g.fillText(tv,cx+16,hy+112);cx+=cw});
   // body
-  const by=hy+hh+30,bh=H-by-M-50;const pw=Math.round(hw*.6),lx=hx+pw+40,lw=hw-pw-40;
+  const cl=chkLines();const by=hy+hh+30,bh=H-by-M-50-Math.max(0,cl.length-1)*38;const pw=Math.round(hw*.6),lx=hx+pw+40,lw=hw-pw-40;
   const im=await loadImg(ivImg.url);const k=Math.min(pw/im.naturalWidth,bh/im.naturalHeight);
   const iw=im.naturalWidth*k,ih=im.naturalHeight*k,ix=hx+(pw-iw)/2,iy=by+(bh-ih)/2;g.drawImage(im,ix,iy,iw,ih);
   const R=Math.max(20,Math.min(30,iw/60));
@@ -2040,8 +2062,7 @@ async function ivExport(){
     if(it.h){g.fillStyle=it.col;g.fillRect(x,yy+L.fs*.35,10,L.fs*1.15);g.font=`700 ${Math.round(L.fs*1.1)}px ${F}`;g.fillText(it.t,x+22,yy+L.fs*1.35);return}
     g.font=`700 ${L.fs}px ${F}`;g.fillStyle=it.col;g.fillText(it.n,x,yy+L.fs);g.font=`500 ${L.fs}px ${F}`;g.fillStyle='#111';it.t.forEach((ln,j)=>g.fillText(ln,x+L.fs*1.6,yy+L.fs+j*L.lh))});
   if(!o.length){g.fillStyle='#999';g.font=`500 32px ${F}`;g.fillText('（尚無缺失）',lx,by+40)}
-  g.fillStyle='#888';g.font=`400 24px ${F}`;chkEnsure();const cvn=S.chk.cv==='yes'&&S.chk.cvRes?'備註：'+CV_NOTE[S.chk.cvRes]:'';
-  if(cvn){g.fillStyle='#111';g.font=`700 30px ${F}`;g.fillText(cvn,lx,by+bh+30);g.fillStyle='#888';g.font=`400 24px ${F}`}
+  g.fillStyle='#888';g.font=`400 24px ${F}`;if(cl.length){g.fillStyle='#111';g.font=`700 30px ${F}`;cl.forEach((n,i)=>g.fillText((i?'　　　':'備註：')+n,lx,by+bh+30+i*38));g.fillStyle='#888';g.font=`400 24px ${F}`}
   g.fillText([S.caseNo,'土建→水電→門窗 依序編號'].filter(Boolean).join('　'),hx,H-M+6);
   ivOutUrl=c.toDataURL('image/jpeg',.92);
   modal(`<h3>內驗輸出（A4 橫式）</h3><img src="${ivOutUrl}" style="width:100%;border:1px solid var(--line);border-radius:8px" alt="內驗輸出"><div class="sub">若按鈕無作用，可長按圖片儲存</div><div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn" data-close>關閉</button><button class="btn" id="ivDl">下載圖片</button><button class="btn" id="ivPrint">列印</button><button class="btn pri" id="ivShare">分享</button></div>`);
@@ -2050,9 +2071,27 @@ async function ivExport(){
 
 /* ---------- 客戶資料核對 ---------- */
 const CV_NOTE={ok:'客變核對項目無誤',done:'核對客變完成'};
-function chkEnsure(){if(!S.chk)S.chk={paper:false,cv:'',cvRes:'',auto:''}}
+const CHK_NOTE={temp:{y:'本戶檢驗時為臨時電'},wind:{no:'現場無法進行對外窗風雨測試，該項未施作'},out:{no:'戶外無法積水，採持續流水測試檢驗'},bath:{no:'浴室無法積水，採持續流水測試檢驗'}};
+const CHK_KEYS=Object.keys(CHK_NOTE);
+function chkNew(){return{paper:false,cv:'',cvRes:'',auto:'',temp:'',wind:'',out:'',bath:'',autos:{},asked:false}}
+function chkEnsure(){if(!S.chk)S.chk=chkNew();else if(!S.chk.autos)S.chk=Object.assign(chkNew(),S.chk,{autos:{}})}
 function chkNeeded(){return S.mode==='building'||S.mode==='house'||S.mode==='iv'}
-function chkDone(){chkEnsure();const c=S.chk;return c.paper&&(c.cv==='none'||(c.cv==='yes'&&!!c.cvRes))}
+function chkState(){chkEnsure();const c=S.chk;
+  const list=[c.paper,c.cv==='none'||(c.cv==='yes'&&!!c.cvRes),...CHK_KEYS.map(k=>!!c[k])];
+  return{n:list.length,k:list.filter(Boolean).length}}
+function chkDone(){const v=chkState();return v.k===v.n}
+function chkLines(){chkEnsure();const c=S.chk;return[c.cv==='yes'&&c.cvRes?CV_NOTE[c.cvRes]:'',...CHK_KEYS.map(k=>CHK_NOTE[k][c[k]]||'')].filter(Boolean)}
+function chkPick(key,val){chkEnsure();const c=S.chk;c[key]=c[key]===val?'':val;
+  const old=c.autos[key],want=CHK_NOTE[key][c[key]]||'';
+  if(old&&old!==want){const i=S.notes.indexOf(old);if(i>=0)S.notes.splice(i,1)}
+  if(want&&want!==old&&!S.notes.includes(want))S.notes.push(want);c.autos[key]=want}
+/* 換客戶時，上一戶的確認結果和自動備註一起清掉 */
+function chkReset(){chkEnsure();const c=S.chk;[c.auto,...Object.values(c.autos)].forEach(t=>{const i=t?S.notes.indexOf(t):-1;if(i>=0)S.notes.splice(i,1)});S.chk=chkNew()}
+/* 開場提醒：按開始時間、或記第一筆缺失時跳一次 */
+function chkAsk(next){if(!chkNeeded()||chkDone()||S.chk.asked)return false;
+  if(next&&S.spaces.some(sp=>(sp.items||[]).length))return false;
+  S.chk.asked=true;save();chkPrompt(next);return true}
+function chkPrompt(next){pendingAct=next||null;modal(`<h3>驗屋前確認還沒完成</h3><p class="sub" style="font-size:14px">紙本資料、客變、臨時水電、風雨與積水測試，要先去確認嗎？</p><div class="row" style="margin-top:12px"><button class="btn" data-chkgo="1" style="flex:1">仍要繼續</button><button class="btn pri" data-chkfix="1" style="flex:1">去確認</button></div>`)}
 function chkSetNote(){const c=S.chk;const want=c.cv==='yes'&&c.cvRes?CV_NOTE[c.cvRes]:'';
   if(c.auto&&c.auto!==want){const k=S.notes.indexOf(c.auto);if(k>=0)S.notes.splice(k,1)}
   if(want&&!S.notes.includes(want))S.notes.unshift(want);c.auto=want}
@@ -2061,11 +2100,12 @@ function renderChk(){chkEnsure();const c=S.chk;
   document.querySelectorAll('[data-cv]').forEach(b=>b.classList.toggle('on',b.dataset.cv===c.cv));
   $('cvRes').classList.toggle('hide',c.cv!=='yes');
   document.querySelectorAll('[data-cvres]').forEach(b=>b.classList.toggle('on',b.dataset.cvres===c.cvRes));
-  const n=1+1+(c.cv==='yes'?1:0),k=(c.paper?1:0)+(c.cv?1:0)+(c.cv==='yes'&&c.cvRes?1:0);const ok=chkDone();
+  document.querySelectorAll('[data-chk]').forEach(b=>{const [key,val]=b.dataset.chk.split(':');b.classList.toggle('on',c[key]===val)});
+  const v=chkState(),ok=v.k===v.n;
   const card=$('sec-chk');card.classList.toggle('ok',ok);card.classList.toggle('todo',!ok);
-  $('chkSt').textContent=ok?'✓ 已核對':`尚未核對 ${k}/${n}`;}
+  $('chkSt').textContent=ok?'✓ 已確認':`尚未確認 ${v.k}/${v.n}`;}
 function chkGuard(next){if(!chkNeeded()||chkDone()){next();return}
-  pendingAct=next;modal(`<h3>客戶資料還沒核對完</h3><p class="sub" style="font-size:14px">紙本資料或客變狀況還沒確認，要先去核對嗎？</p><div class="row" style="margin-top:12px"><button class="btn" data-chkgo="1" style="flex:1">仍要繼續</button><button class="btn pri" data-chkfix="1" style="flex:1">去核對</button></div>`)}
+  chkPrompt(next)}
 let pendingAct=null;
 
 /* ---------- 初驗報告解析（PDF / 文字） ---------- */
@@ -2473,7 +2513,7 @@ function build(){
   if(S.mode!=='re'&&(S.start||S.end))L.push((S.start?S.start+'開始':'')+(S.start&&S.end?'/':'')+(S.end?S.end+'結束':''));
   if(S.mode==='iv'){
     if(S.unit)L.splice(1,0,'戶別：'+S.unit);
-    chkEnsure();const cvn=S.chk.cv==='yes'&&S.chk.cvRes?CV_NOTE[S.chk.cvRes]:'';if(cvn){L.push('');L.push('備註：');L.push('1.'+cvn)}
+    const cl=chkLines();if(cl.length){L.push('');L.push('備註：');cl.forEach((n,i)=>L.push((i+1)+'.'+n))}
     L.push(...ivText());
   }else if(S.mode==='re'){
     const notes=S.notes.filter(n=>n.trim());if(S.reNote&&S.reNote.trim())notes.push(S.reNote.trim());
@@ -2594,6 +2634,7 @@ document.addEventListener('click',e=>{
   if(d.chkgo){closeModal();const f=pendingAct;pendingAct=null;if(f)f();return}
   if(d.chkfix){closeModal();pendingAct=null;$('sec-chk').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(d.cv){chkEnsure();S.chk.cv=S.chk.cv===d.cv?'':d.cv;if(S.chk.cv!=='yes')S.chk.cvRes='';chkSetNote();save();renderChk();renderNotes();return}
+  if(d.chk){const [key,val]=d.chk.split(':');chkPick(key,val);save();renderChk();renderNotes();return}
   if(d.cvres){chkEnsure();S.chk.cvRes=S.chk.cvRes===d.cvres?'':d.cvres;chkSetNote();save();renderChk();renderNotes();return}
   if(d.goto){closeModal();$(d.goto).scrollIntoView({behavior:'smooth',block:'start'});return}
   if(d.gosp!==undefined){closeModal();openIdx=+d.gosp;selItem=-1;renderSpaces();setTimeout(()=>$('sp'+openIdx).scrollIntoView({behavior:'smooth',block:'start'}),30);return}
@@ -2606,12 +2647,12 @@ document.addEventListener('click',e=>{
   if(t.id==='pasteBtn'){modal(`<h3>貼上公司案場資料</h3><textarea id="pasteIn" rows="5" placeholder="1118C1A-14：00-尊丞馥寓&#10;驗屋地點：嘉義市…&#10;客戶：鐘健臺 09xxxxxxxx"></textarea><div class="sub">貼上後按「帶入」，會覆蓋案場編號、名稱、客戶與開始時間</div><div class="row" style="margin-top:10px"><button class="btn" data-close>取消</button><button class="btn pri" id="pasteGo">帶入</button></div>`);setTimeout(()=>$('pasteIn').focus(),50);return}
   if(t.id==='pasteGo'){const r=parseCompany($('pasteIn').value);if(!r.mmdd&&!r.client){toast('看不懂格式，請確認');return}
     const rg=r.region||S.region||store.get('insp_region','N');
-    if((S.client||'').trim()&&r.client&&r.client!==S.client){S.id=newId();delete S.lawD}
+    if((S.client||'').trim()&&r.client&&r.client!==S.client){S.id=newId();delete S.lawD;S.pay='';chkReset();renderChk();renderNotes()}
     if(r.mmdd){S.caseNo=rg+yy(r.mmdd)+r.mmdd+r.code}
     if(r.caseName)S.caseName=r.caseName;if(r.client)S.client=r.client;if(r.start)S.start=r.start;
     if(r.region){S.region=r.region;store.set('insp_region',r.region)}
     save();closeModal();renderHead();toast(r.region?'已帶入':'已帶入（地址判斷不出區域，請確認N/K）');return}
-  if(d.now){S[d.now]=nowHM();save();renderHead();return}
+  if(d.now){S[d.now]=nowHM();save();renderHead();if(d.now==='start')chkAsk();return}
   if(t.id==='todayBtn'){if(!S.caseNo.startsWith(todayPrefix()))S.caseNo=todayPrefix();save();renderHead();$('caseNo').focus();return}
   if(d.addnote!==undefined){S.notes.push(d.addnote);save();renderNotes();return}
   if(d.delnote){S.notes.splice(+d.delnote,1);save();renderNotes();return}
@@ -2625,6 +2666,7 @@ document.addEventListener('click',e=>{
     if(d.floor){const m=sp.name.match(/^(一|二|三|四|五|六|頂)樓/);sp.name=m?d.floor+sp.name.slice(m[0].length):d.floor+sp.name;save();renderSpaces();return}
     if(d.room){if(/^頂樓/.test(d.room)){sp.name=d.room}else{const m=sp.name.match(/^(一|二|三|四|五|六|頂)樓/);const fl=m&&!/^頂樓水塔/.test(sp.name)?m[0]:'';sp.name=fl+d.room}save();renderSpaces();return}
     if(d.stair){sp.name=d.stair;save();renderSpaces();return}
+    if((d.el||d.df)&&chkAsk(()=>t.click()))return;
     if(d.el){bumpEl(d.el);let j=sp.items.findIndex(x=>x.el===d.el);if(j<0){sp.items.push({el:d.el,df:[]});j=sp.items.length-1}openSheet(j);return}
     if(d.df){if(selItem<0||!sp.items[selItem]){sp.items.push({el:'',df:[]});selItem=sp.items.length-1}const it=sp.items[selItem];const k=it.df.indexOf(d.df);if(k>=0)it.df.splice(k,1);else it.df.push(d.df);save();renderSpaces();return}
     if(d.selitem!==undefined){openSheet(+d.selitem);return}
@@ -2639,7 +2681,7 @@ document.addEventListener('click',e=>{
   if(d.confirmdelsp!==undefined){S.spaces.splice(+d.confirmdelsp,1);openIdx=-1;selItem=-1;save();closeModal();renderSpaces();return}
   if(d.close!==undefined){closeModal();return}
   if(t.id==='newBtn'){modal(`<h3>開新案場？</h3><p class="sub">目前內容會留在「紀錄」裡，可再叫回來。</p><div class="row"><button class="btn" data-close>取消</button><button class="btn pri" data-confirmnew>開新案場</button></div>`);return}
-  if(d.confirmnew!==undefined){saveHist();S=blank(S.mode==='re'?'building':S.mode);S.chk={paper:false,cv:'',cvRes:'',auto:''};S.caseNo=todayPrefix();openIdx=-1;selItem=-1;save();closeModal();renderAll();window.scrollTo(0,0);return}
+  if(d.confirmnew!==undefined){saveHist();S=blank(S.mode==='re'?'building':S.mode);S.chk=chkNew();S.caseNo=todayPrefix();openIdx=-1;selItem=-1;save();closeModal();renderAll();window.scrollTo(0,0);return}
   if(t.id==='histBtn'){histTrash=[];histModal();return}
   if(d.hdel!==undefined){if(histArm(t,'確定刪除'))histRemove([+d.hdel]);return}
   if(t.id==='histClean'){if(histArm(t,'再按一次確定清除'))histRemove(store.get(LS_HIST,[]).map((x,i)=>histEmpty(x)?i:-1).filter(i=>i>=0));return}
