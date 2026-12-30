@@ -2636,11 +2636,16 @@ function dayCases(k){
   return hit.filter(c=>{const id=c.no+'|'+c.name;if(!c.s&&!c.e&&hit.some(o=>o!==c&&o.no+'|'+o.name===id&&(o.s||o.e)))return false;
     const u=id+'|'+c.s+'|'+c.e;if(seen.has(u))return false;seen.add(u);return true}).sort((a,b)=>(a.s||'9999').localeCompare(b.s||'9999'));
 }
+/* 總時數＝出發到最後一戶結束（沒按出發就從第一戶開始算） */
+const DAY_LIMIT=8*60,dayMin=t=>+t.slice(0,2)*60+ +t.slice(2);
+function daySpan(k){const cs=dayCases(k),ends=cs.map(c=>c.e).filter(Boolean),from=dayT(dayGet(k).out)||cs.map(c=>c.s).filter(Boolean).sort()[0];
+  return ends.length&&from?Math.max(0,dayMin(ends.sort().pop())-dayMin(from)):0}
+const dayDur=m=>`${Math.floor(m/60)} 小時${m%60?' '+m%60+' 分':''}`;
 function dayText(k){const d=dayGet(k),o=dayT(d.out),b=dayT(d.back),[,m,dd]=k.split('-');
   const am=(d.extra||[]).filter(l=>l.startsWith('上午')),pm=(d.extra||[]).filter(l=>!l.startsWith('上午'));
   return [`${+m}/${+dd}工作回報：`,...am,o&&`${dayAP(o)} ${o} 出發`,
     ...dayCases(k).map(c=>[c.no,c.name,c.s&&c.e?c.s+' - '+c.e:c.s?c.s+' -':c.e?'- '+c.e:''].filter(Boolean).join(' ')),
-    b&&`${dayAP(b)} ${b} 回到公司`,...pm].filter(Boolean).join('\n')}
+    b&&`${dayAP(b)} ${b} 回到公司`,...pm,daySpan(k)>=DAY_LIMIT&&`驗屋已達8小時，${b?'已':'未'}回到公司`].filter(Boolean).join('\n')}
 function dayWarn(k){const d=dayGet(k),cs=dayCases(k),w=[];
   /* 整天在公司（只有會議、學習）就不提醒出發和案場 */
   const office=!cs.length&&!d.out&&(d.extra||[]).length;
@@ -2651,7 +2656,8 @@ function dayWarn(k){const d=dayGet(k),cs=dayCases(k),w=[];
   return w.map(esc).join('<br>')}
 function renderDay(){const d=dayGet(dayKey()),y=dayGet(dayKey(1));
   [['dayOut','out','出發'],['dayBack','back','回公司']].forEach(([id,k,n])=>{$(id).textContent=d[k]?n+' '+dayT(d[k]):n;$(id).classList.toggle('on',!!d[k])});
-  $('dayHint').textContent=y.out&&!y.back?'昨天沒按「回公司」，要補交請按「工作回報」選昨天。':''}
+  const sum=daySpan(dayKey());
+  $('dayHint').textContent=[sum>=DAY_LIMIT&&`今天到最後一戶結束 ${dayDur(sum)}（滿8小時），回報會加註。`,y.out&&!y.back&&'昨天沒按「回公司」，要補交請按「工作回報」選昨天。'].filter(Boolean).join(' ')}
 let dayBackN=0;
 /* 內勤項目：前兩個固定，其餘自己新增（可刪） */
 const LS_DITEM='insp_day_items',DAY_BASE=['工務會議','缺失系統學習'];
@@ -2666,7 +2672,7 @@ function dayDelItem(v){store.set(LS_DITEM,store.get(LS_DITEM,[]).filter(x=>x!==v
 document.addEventListener('keydown',e=>{if(e.target.id==='dayName'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();dayNewItem()}});
 function dayModal(n){dayBackN=n;const k=dayKey(n),ex=dayGet(k).extra||[];
   modal(`<h3>工作回報</h3><div class="pay"><button class="chip ${n?'':'on'}" data-dayd="0">今天</button><button class="chip ${n?'on':''}" data-dayd="1">昨天</button></div>
-  <div class="dayWarn">${dayWarn(k)}</div><textarea id="dayTxt" rows="8">${esc(dayText(k))}</textarea>
+  <div class="dayWarn">${dayWarn(k)}</div>${daySpan(k)?`<div class="sub">${dayGet(k).out?'出發':'第一戶開始'}到最後一戶結束：${dayDur(daySpan(k))}</div>`:''}<textarea id="dayTxt" rows="8">${esc(dayText(k))}</textarea>
   <div id="dayItems">${dayItemsHtml(ex)}</div>
   <div class="dayNew"><input type="text" id="dayName" maxlength="30" placeholder="自己新增，例：台中公司內訓" autocomplete="off"><button class="btn" data-daynew>＋新增項目</button></div>
   <div class="row" style="margin-top:10px"><button class="btn" data-close>關閉</button><button class="btn" data-daycopy>複製</button><button class="btn pri" data-dayshare>分享到 LINE</button></div>
@@ -2738,7 +2744,7 @@ document.addEventListener('click',e=>{
     if(r.caseName)S.caseName=r.caseName;if(r.client)S.client=r.client;if(r.start)S.start=r.start;
     if(r.region){S.region=r.region;store.set('insp_region',r.region)}
     save();closeModal();renderHead();toast(r.region?'已帶入':'已帶入（地址判斷不出區域，請確認N/K）');return}
-  if(d.now){S[d.now]=nowHM();S.day=dayKey();save();renderHead();if(d.now==='start')chkAsk();return}
+  if(d.now){S[d.now]=nowHM();S.day=dayKey();save();renderHead();renderDay();if(d.now==='start')chkAsk();return}
   if(t.id==='todayBtn'){if(!S.caseNo.startsWith(todayPrefix()))S.caseNo=todayPrefix();save();renderHead();$('caseNo').focus();return}
   if(d.addnote!==undefined){S.notes.push(d.addnote);save();renderNotes();return}
   if(d.delnote){S.notes.splice(+d.delnote,1);save();renderNotes();return}
@@ -2785,7 +2791,7 @@ document.addEventListener('click',e=>{
 
 document.addEventListener('input',e=>{
   const t=e.target,d=t.dataset;
-  if(['caseNo','caseName','client','start','end','reCommon'].includes(t.id)){S[t.id]=t.id==='caseNo'?t.value.toUpperCase():t.value;if((t.id==='start'||t.id==='end')&&t.value&&!S.day)S.day=dayKey();if(t.id==='caseNo'&&t.value!==S.caseNo){const p=t.selectionStart;t.value=S.caseNo;t.setSelectionRange(p,p)}save();return}
+  if(['caseNo','caseName','client','start','end','reCommon'].includes(t.id)){S[t.id]=t.id==='caseNo'?t.value.toUpperCase():t.value;if((t.id==='start'||t.id==='end')&&t.value&&!S.day)S.day=dayKey();if(t.id==='caseNo'&&t.value!==S.caseNo){const p=t.selectionStart;t.value=S.caseNo;t.setSelectionRange(p,p)}save();if(t.id==='start'||t.id==='end')renderDay();return}
   if(t.id==='area'){S.area=t.value;save();renderArea();return}
   if(t.id==='areaInc'){S.areaInc=t.checked;save();return}
   if(t.id==='unit'){S.unit=t.value;save();return}
