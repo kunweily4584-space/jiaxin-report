@@ -201,6 +201,12 @@ body.dragmode .space:not(.dragging){transition:transform .15s}
 .dgrp.dover{background:var(--org-soft)}
 .dmark{display:inline-block;width:3px;height:30px;background:var(--org);border-radius:2px}
 .hide{display:none!important}
+.dayRow{display:flex;gap:8px}.dayRow .btn{flex:1;padding:11px 0;font-size:14px}.dayRow .btn.on{background:var(--acc-soft);border-color:var(--acc-line);color:var(--acc-d)}
+#dayHint:empty{display:none}#dayHint{margin-top:8px}
+.dayWarn{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#fff6e0;color:#7a4b00;font-size:13px;line-height:1.6}.dayWarn:empty{display:none}
+#dayTxt{margin:10px 0;font-size:15px;line-height:1.7}
+.dayAdd{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px}.dayAdd span{flex:1;min-width:0;overflow-wrap:anywhere}.dayAdd .btn,.dayAdd .chip,.dayNew .btn{flex:none}.dayAdd .btn{padding:5px 9px;font-size:12px}
+.dayNew{display:flex;gap:8px;margin-top:10px}.dayNew input{flex:1;min-width:0}.dayNew .btn{padding:9px 11px;font-size:13px}
 .pay{display:flex;gap:6px;flex-wrap:wrap}
 /* 法規快查 */
 .toast{z-index:95}
@@ -262,6 +268,11 @@ body.dragmode .space:not(.dragging){transition:transform .15s}
 </header>
 
 <main>
+  <div class="card" id="sec-day">
+    <div class="dayRow"><button class="btn" id="dayOut"></button><button class="btn" id="dayBack"></button><button class="btn pri" id="dayRep">工作回報</button></div>
+    <div class="sub" id="dayHint"></div>
+  </div>
+
   <div class="card" id="sec-case" data-toc="案場資料">
     <h2><span class="t">案場資料</span> <span><button class="btn sm pri" id="pasteBtn">貼上資料</button> <button class="btn sm" id="histBtn">紀錄</button> <button class="btn sm" id="newBtn">新案場</button></span></h2>
     <div class="row"><label>案場編號</label><input type="text" id="caseNo" autocapitalize="characters" placeholder="N261118C1A"><button class="btn sm" id="todayBtn">今日</button></div>
@@ -277,8 +288,9 @@ body.dragmode .space:not(.dragging){transition:transform .15s}
         <button class="chip" data-p="">不寫</button>
       </div>
     </div>
-    <div class="row notRe"><label>開始</label><input type="text" id="start" inputmode="numeric" placeholder="1400"><button class="btn sm" data-now="start">現在</button></div>
-    <div class="row notRe"><label>結束</label><input type="text" id="end" inputmode="numeric" placeholder="1645"><button class="btn sm" data-now="end">現在</button></div>
+    <div class="row"><label>開始</label><input type="text" id="start" inputmode="numeric" placeholder="1400"><button class="btn sm" data-now="start">現在</button></div>
+    <div class="row"><label>結束</label><input type="text" id="end" inputmode="numeric" placeholder="1645"><button class="btn sm" data-now="end">現在</button></div>
+    <div class="sub reOnly">複驗的開始、結束只給工作回報用，複驗報告不會寫。</div>
   </div>
 
   <div class="card chkOnly chkCard" id="sec-chk" data-toc="驗屋前確認">
@@ -2603,11 +2615,71 @@ function renderSpaces(){
     return `<div class="space ${open?'open':''} ${allf?'allfx':''}" id="sp${i}"><div class="hd" data-toggle="${i}"><span class="drag" aria-label="拖曳排序">≡</span><span class="num">${n}</span><span class="nm">${esc(sp.name||'（未命名）')}${fxc}<span class="sm-txt">${esc(summary)}</span></span><span>${open?'▲':'▼'}</span></div>${bd}</div>`;
   }).join('')||'<div class="sub">還沒有空間，按「＋ 新增空間」開始</div>';
 }
-function renderAll(){renderImp&&renderImp();renderChk();renderArea();renderMode();renderHead();renderNotes();renderCommon();renderSpaces();renderOut()}
+function renderAll(){renderDay();renderImp&&renderImp();renderChk();renderArea();renderMode();renderHead();renderNotes();renderCommon();renderSpaces();renderOut()}
 
 /* ---------- actions ---------- */
 function cur(){return S.spaces[openIdx]}
 function addSpace(){S.spaces.push({name:'',items:[],extra:''});openIdx=S.spaces.length-1;selItem=-1;save();renderSpaces();setTimeout(()=>{const e=$('sp'+openIdx);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},30)}
+/* ---------- 工作回報：出發／回公司按一下，案場時間從各案的開始／結束帶 ---------- */
+const LS_DAY='insp_day_v1';
+function dayKey(back=0){const d=new Date();d.setDate(d.getDate()-back);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+const dayGet=k=>Object.assign({out:'',back:''},store.get(LS_DAY,{})[k]);
+function daySet(k,v){const a=store.get(LS_DAY,{});a[k]=v;Object.keys(a).sort().slice(0,-30).forEach(x=>delete a[x]);store.set(LS_DAY,a)}
+const dayT=v=>{const n=String(v||'').replace(/[^0-9]/g,'');return n?n.padStart(4,'0'):''};
+const dayAP=t=>+t.slice(0,2)<12?'上午':'下午';
+function dayCases(k){
+  const ymd=k.slice(2).replace(/-/g,''),all=store.get(LS_HIST,[]).filter(x=>histKey(x)!==histKey(S)).concat([S]);
+  /* 有按過時間的看按的那天；沒按過的看案場編號裡的日期 */
+  const hit=all.filter(x=>(x.day?x.day===k:(x.caseNo||'').slice(1,7)===ymd)&&((x.caseName||'').trim()||x.start||x.end))
+    .map(x=>({no:(x.caseNo||'').trim(),name:(x.caseName||'').trim(),s:dayT(x.start),e:dayT(x.end),day:x.day}));
+  const seen=new Set();
+  return hit.filter(c=>{const id=c.no+'|'+c.name;if(!c.s&&!c.e&&hit.some(o=>o!==c&&o.no+'|'+o.name===id&&(o.s||o.e)))return false;
+    const u=id+'|'+c.s+'|'+c.e;if(seen.has(u))return false;seen.add(u);return true}).sort((a,b)=>(a.s||'9999').localeCompare(b.s||'9999'));
+}
+function dayText(k){const d=dayGet(k),o=dayT(d.out),b=dayT(d.back),[,m,dd]=k.split('-');
+  const am=(d.extra||[]).filter(l=>l.startsWith('上午')),pm=(d.extra||[]).filter(l=>!l.startsWith('上午'));
+  return [`${+m}/${+dd}工作回報：`,...am,o&&`${dayAP(o)} ${o} 出發`,
+    ...dayCases(k).map(c=>[c.no,c.name,c.s&&c.e?c.s+' - '+c.e:c.s?c.s+' -':c.e?'- '+c.e:''].filter(Boolean).join(' ')),
+    b&&`${dayAP(b)} ${b} 回到公司`,...pm].filter(Boolean).join('\n')}
+function dayWarn(k){const d=dayGet(k),cs=dayCases(k),w=[];
+  /* 整天在公司（只有會議、學習）就不提醒出發和案場 */
+  const office=!cs.length&&!d.out&&(d.extra||[]).length;
+  if(!office){if(!d.out)w.push('還沒記「出發」');if(!d.back)w.push('還沒記「回公司」');if(!cs.length)w.push('沒有抓到這天的案場')}
+  cs.forEach(c=>{const n=[c.no.slice(-3),c.name].filter(Boolean).join(' '),miss=[!c.s&&'開始',!c.e&&'結束'].filter(Boolean);
+    if(miss.length)w.push(n+' 沒填'+miss.join('、')+'時間');
+    else if(!c.day)w.push(n+' 的時間不是按「現在」記的，請核對')});
+  return w.map(esc).join('<br>')}
+function renderDay(){const d=dayGet(dayKey()),y=dayGet(dayKey(1));
+  [['dayOut','out','出發'],['dayBack','back','回公司']].forEach(([id,k,n])=>{$(id).textContent=d[k]?n+' '+dayT(d[k]):n;$(id).classList.toggle('on',!!d[k])});
+  $('dayHint').textContent=y.out&&!y.back?'昨天沒按「回公司」，要補交請按「工作回報」選昨天。':''}
+let dayBackN=0;
+/* 內勤項目：前兩個固定，其餘自己新增（可刪） */
+const LS_DITEM='insp_day_items',DAY_BASE=['工務會議','缺失系統學習'];
+const dayItems=()=>DAY_BASE.concat(store.get(LS_DITEM,[]));
+function dayItemsHtml(ex){return dayItems().map(v=>`<div class="dayAdd"><span>＋${esc(v)}</span>${DAY_BASE.includes(v)?'':`<button class="btn sm" data-daydel="${esc(v)}">刪除</button>`}${['上午','下午'].map(a=>`<button class="chip ${ex.includes(a+' '+v)?'on':''}" data-dayadd="${esc(a+' '+v)}">${a}</button>`).join('')}</div>`).join('')}
+function dayNewItem(){const v=$('dayName').value.replace(/\s+/g,' ').trim();if(!v){toast('先打項目名稱');$('dayName').focus();return}
+  if(dayItems().includes(v)){toast('已經有這個項目');return}
+  store.set(LS_DITEM,store.get(LS_DITEM,[]).concat(v));$('dayName').value='';$('dayItems').innerHTML=dayItemsHtml(dayGet(dayKey(dayBackN)).extra||[]);toast('已新增，點上午或下午加入回報')}
+function dayDelItem(v){store.set(LS_DITEM,store.get(LS_DITEM,[]).filter(x=>x!==v));
+  const k=dayKey(dayBackN),d=dayGet(k),gone=['上午 '+v,'下午 '+v];d.extra=(d.extra||[]).filter(x=>!gone.includes(x));daySet(k,d);
+  $('dayTxt').value=$('dayTxt').value.split('\n').filter(x=>!gone.includes(x)).join('\n');$('dayItems').innerHTML=dayItemsHtml(d.extra);document.querySelector('.dayWarn').innerHTML=dayWarn(k)}
+document.addEventListener('keydown',e=>{if(e.target.id==='dayName'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();dayNewItem()}});
+function dayModal(n){dayBackN=n;const k=dayKey(n),ex=dayGet(k).extra||[];
+  modal(`<h3>工作回報</h3><div class="pay"><button class="chip ${n?'':'on'}" data-dayd="0">今天</button><button class="chip ${n?'on':''}" data-dayd="1">昨天</button></div>
+  <div class="dayWarn">${dayWarn(k)}</div><textarea id="dayTxt" rows="8">${esc(dayText(k))}</textarea>
+  <div id="dayItems">${dayItemsHtml(ex)}</div>
+  <div class="dayNew"><input type="text" id="dayName" maxlength="30" placeholder="自己新增，例：台中公司內訓" autocomplete="off"><button class="btn" data-daynew>＋新增項目</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn" data-close>關閉</button><button class="btn" data-daycopy>複製</button><button class="btn pri" data-dayshare>分享到 LINE</button></div>
+  <div class="sub">上面的字可以直接改，改過的只用在這一次分享。</div>`)}
+function dayPress(k){const key=dayKey(),d=dayGet(key),n=k==='out'?'出發':'回公司';
+  if(!d[k]){d[k]=nowHM();daySet(key,d);renderDay();toast(`已記${n} ${d[k]}`);return}
+  const t=dayT(d[k]);
+  modal(`<h3>修改${n}時間</h3><div class="row"><input type="time" id="dayTime" value="${t.slice(0,2)}:${t.slice(2)}"></div><div class="row" style="margin-top:10px"><button class="btn" data-dayclear="${k}">清除</button><button class="btn" data-close>取消</button><button class="btn pri" data-daysave="${k}">儲存</button></div>`)}
+function dayCopy(msg){const t=$('dayTxt').value,fb=()=>{$('dayTxt').select();let r=false;try{r=document.execCommand('copy')}catch(e){}toast(r?msg:'複製失敗，請長按文字複製')};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast(msg),fb);else fb()}
+function dayShare(){if(!navigator.share){dayCopy('已複製，到 LINE 貼上');return}
+  navigator.share({text:$('dayTxt').value}).catch(e=>{if(e&&e.name!=='AbortError')dayCopy('已複製，到 LINE 貼上')})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderDay()});
 function nowHM(){const d=new Date();return String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')}
 function todayPrefix(){const d=new Date();return (S.region||store.get('insp_region','N'))+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
 
@@ -2619,6 +2691,19 @@ document.addEventListener('click',e=>{
   if(suppressClick&&e.target.closest('#spaces'))return;
   const t=e.target.closest('[data-hidex],button,a,[data-toggle],[data-selitem],[data-ivedit]');if(!t)return;if(t.tagName==='A')e.preventDefault();
   const d=t.dataset;
+  if(t.id==='dayOut'||t.id==='dayBack'){dayPress(t.id==='dayOut'?'out':'back');return}
+  if(t.id==='dayRep'){dayModal(0);return}
+  if(d.dayd!==undefined){dayModal(+d.dayd);return}
+  if(d.daysave!==undefined||d.dayclear!==undefined){const k=dayKey(),v=dayGet(k),f=d.daysave||d.dayclear;v[f]=d.dayclear!==undefined?'':dayT($('dayTime').value);daySet(k,v);closeModal();renderDay();return}
+  if(d.dayadd!==undefined){const k=dayKey(dayBackN),v=dayGet(k),l=d.dayadd,ex=v.extra||[],has=ex.includes(l),box=$('dayTxt'),lines=box.value.split('\n');
+    v.extra=has?ex.filter(x=>x!==l):ex.concat(l);
+    /* 上午的排在最前面，下午的排在最後；手動改過的字保留 */
+    if(has){const n=lines.indexOf(l);if(n>=0)lines.splice(n,1)}else if(l.startsWith('上午'))lines.splice(1,0,l);else lines.push(l);
+    box.value=lines.join('\n');daySet(k,v);t.classList.toggle('on',!has);document.querySelector('.dayWarn').innerHTML=dayWarn(k);return}
+  if(d.daynew!==undefined){dayNewItem();return}
+  if(d.daydel!==undefined){if(histArm(t,'確定刪除'))dayDelItem(d.daydel);return}
+  if(d.daycopy!==undefined){dayCopy('已複製');return}
+  if(d.dayshare!==undefined){dayShare();return}
   if(d.m){if(d.m==='re'&&S.mode!=='re')S._wasHouse=(S.mode==='house');S.mode=d.m;store.set(LS_CUR,S);renderOut();renderMode();renderSpaces();return}
   if(fxClick(t,d))return;
   if(panelClick(t,d,e))return;
@@ -2647,12 +2732,13 @@ document.addEventListener('click',e=>{
   if(t.id==='pasteBtn'){modal(`<h3>貼上公司案場資料</h3><textarea id="pasteIn" rows="5" placeholder="1118C1A-14：00-尊丞馥寓&#10;驗屋地點：嘉義市…&#10;客戶：鐘健臺 09xxxxxxxx"></textarea><div class="sub">貼上後按「帶入」，會覆蓋案場編號、名稱、客戶與開始時間</div><div class="row" style="margin-top:10px"><button class="btn" data-close>取消</button><button class="btn pri" id="pasteGo">帶入</button></div>`);setTimeout(()=>$('pasteIn').focus(),50);return}
   if(t.id==='pasteGo'){const r=parseCompany($('pasteIn').value);if(!r.mmdd&&!r.client){toast('看不懂格式，請確認');return}
     const rg=r.region||S.region||store.get('insp_region','N');
-    if((S.client||'').trim()&&r.client&&r.client!==S.client){S.id=newId();delete S.lawD;S.pay='';chkReset();renderChk();renderNotes()}
+    /* 換成別戶：另存一筆，上一戶的時間、付款、確認結果不帶過來 */
+    if(((S.client||'').trim()&&r.client&&r.client!==S.client)||((S.start||S.end)&&(S.caseName||'').trim()&&((r.caseName&&r.caseName!==S.caseName)||(r.mmdd&&S.caseNo!==rg+yy(r.mmdd)+r.mmdd+r.code)))){S.id=newId();delete S.lawD;delete S.day;S.start=S.end='';S.pay='';chkReset();renderChk();renderNotes()}
     if(r.mmdd){S.caseNo=rg+yy(r.mmdd)+r.mmdd+r.code}
     if(r.caseName)S.caseName=r.caseName;if(r.client)S.client=r.client;if(r.start)S.start=r.start;
     if(r.region){S.region=r.region;store.set('insp_region',r.region)}
     save();closeModal();renderHead();toast(r.region?'已帶入':'已帶入（地址判斷不出區域，請確認N/K）');return}
-  if(d.now){S[d.now]=nowHM();save();renderHead();if(d.now==='start')chkAsk();return}
+  if(d.now){S[d.now]=nowHM();S.day=dayKey();save();renderHead();if(d.now==='start')chkAsk();return}
   if(t.id==='todayBtn'){if(!S.caseNo.startsWith(todayPrefix()))S.caseNo=todayPrefix();save();renderHead();$('caseNo').focus();return}
   if(d.addnote!==undefined){S.notes.push(d.addnote);save();renderNotes();return}
   if(d.delnote){S.notes.splice(+d.delnote,1);save();renderNotes();return}
@@ -2699,7 +2785,7 @@ document.addEventListener('click',e=>{
 
 document.addEventListener('input',e=>{
   const t=e.target,d=t.dataset;
-  if(['caseNo','caseName','client','start','end','reCommon'].includes(t.id)){S[t.id]=t.id==='caseNo'?t.value.toUpperCase():t.value;if(t.id==='caseNo'&&t.value!==S.caseNo){const p=t.selectionStart;t.value=S.caseNo;t.setSelectionRange(p,p)}save();return}
+  if(['caseNo','caseName','client','start','end','reCommon'].includes(t.id)){S[t.id]=t.id==='caseNo'?t.value.toUpperCase():t.value;if((t.id==='start'||t.id==='end')&&t.value&&!S.day)S.day=dayKey();if(t.id==='caseNo'&&t.value!==S.caseNo){const p=t.selectionStart;t.value=S.caseNo;t.setSelectionRange(p,p)}save();return}
   if(t.id==='area'){S.area=t.value;save();renderArea();return}
   if(t.id==='areaInc'){S.areaInc=t.checked;save();return}
   if(t.id==='unit'){S.unit=t.value;save();return}
